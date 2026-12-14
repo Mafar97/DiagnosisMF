@@ -217,7 +217,8 @@ public partial class MainWindow : Window
         try
         {
             if (!silent) vm.Status = "Procurando atualizações...";
-            pendingUpdate = await Updater.CheckAsync();
+            var (info, message) = await Updater.CheckAsync();
+            pendingUpdate = info;
             settings.LastUpdateCheck = DateTime.Now;
             settings.Save();
             if (pendingUpdate != null)
@@ -226,17 +227,23 @@ public partial class MainWindow : Window
                 vm.UpdateAvailable = true;
                 if (silent && !IsVisible)
                     Notify("Diagnosis MF", $"Versão {pendingUpdate.Tag} disponível. Abra o app para atualizar.", Forms.ToolTipIcon.Info);
-                if (!silent) vm.Status = "Atualização encontrada.";
+                if (!silent) vm.Status = message;
             }
             else if (!silent)
             {
                 vm.UpdateAvailable = false;
-                vm.Status = $"Você já está na versão mais recente (v{Updater.Current}).";
+                vm.Status = message;
+                MessageBox.Show(this, message, "Diagnosis MF: atualizações", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
         catch (Exception ex)
         {
-            if (!silent) vm.Status = "Não foi possível procurar atualizações: " + ex.Message;
+            if (!silent)
+            {
+                vm.Status = "Não foi possível procurar atualizações: " + ex.Message;
+                MessageBox.Show(this, "Não foi possível procurar atualizações (sem internet ou GitHub fora do ar):\n\n" + ex.Message,
+                    "Diagnosis MF: atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         finally { vm.Updating = false; }
     }
@@ -259,6 +266,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             vm.Status = "A atualização falhou: " + ex.Message;
+            MessageBox.Show(this, "A atualização falhou: " + ex.Message, "Diagnosis MF: atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally { vm.Updating = false; }
     }

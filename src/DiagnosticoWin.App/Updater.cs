@@ -41,27 +41,37 @@ public static class Updater
         }
     }
 
-    /// <summary>Devolve a atualização disponível, ou null se já estiver na versão mais recente.</summary>
-    public static async Task<UpdateInfo?> CheckAsync()
+    /// <summary>Devolve a atualização disponível (ou null) e uma frase explicando o resultado.</summary>
+    public static async Task<(UpdateInfo? info, string message)> CheckAsync()
     {
         using var resp = await Http.GetAsync($"https://api.github.com/repos/{Repo}/releases/latest");
-        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return null; // ainda não há releases
+        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return (null, "Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam).");
+        if ((int)resp.StatusCode == 403)
+            return (null, "O GitHub limitou as consultas por agora. Tente de novo em uma hora.");
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         var root = doc.RootElement;
         string tag = root.GetProperty("tag_name").GetString() ?? "";
-        if (!TryParseVersion(tag, out var latest) || latest <= Current) return null;
+        if (!TryParseVersion(tag, out var latest))
+            return (null, $"A release mais recente tem a tag \"{tag}\", que não é um número de versão (use algo como v0.6.0).");
+        if (latest <= Current)
+            return (null, $"Você já está na versão mais recente (instalada v{Current}, publicada {tag}).");
 
         var assets = root.GetProperty("assets").EnumerateArray()
             .Select(a => (name: a.GetProperty("name").GetString() ?? "", url: a.GetProperty("browser_download_url").GetString() ?? ""))
             .ToList();
+        // Preferência: zip com "DiagnosisMF" no nome; depois o exe solto; depois qualquer zip (o conteúdo é conferido ao instalar).
         var asset = assets.FirstOrDefault(a => a.name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && a.name.Contains("DiagnosisMF", StringComparison.OrdinalIgnoreCase));
-        if (asset.url == null || asset.url == "")
+        if (string.IsNullOrEmpty(asset.url))
             asset = assets.FirstOrDefault(a => a.name.Equals(ExeName, StringComparison.OrdinalIgnoreCase));
-        if (string.IsNullOrEmpty(asset.url)) return null;
+        if (string.IsNullOrEmpty(asset.url))
+            asset = assets.FirstOrDefault(a => a.name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrEmpty(asset.url))
+            return (null, $"A release {tag} existe, mas não tem o zip do app anexado.");
 
         string notes = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
-        return new UpdateInfo(latest, tag, asset.url, asset.name, notes);
+        return (new UpdateInfo(latest, tag, asset.url, asset.name, notes), $"Nova versão {tag} encontrada.");
     }
 
     public static bool TryParseVersion(string tag, out Version v)
@@ -100,7 +110,7 @@ public static class Updater
             var outDir = Path.Combine(work, "x");
             ZipFile.ExtractToDirectory(download, outDir);
             newExe = Directory.EnumerateFiles(outDir, ExeName, SearchOption.AllDirectories).FirstOrDefault()
-                     ?? throw new InvalidOperationException($"O pacote da atualização não contém {ExeName}.");
+                     ?? throw new InvalidOperationException($"o zip {info.AssetName} da release {info.Tag} não contém {ExeName} (é um pacote antigo?).");
             newCli = Directory.EnumerateFiles(outDir, CliName, SearchOption.AllDirectories).FirstOrDefault() ?? "";
         }
         else { newExe = download; newCli = ""; }
