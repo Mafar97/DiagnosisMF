@@ -21,6 +21,19 @@ Substituto amigável do Visualizador de Eventos: lê os logs do Windows e os arq
 Linha de comando: `diagnosismf-cli.exe 30` (relatório dos últimos 30 dias) ou
 `diagnosismf-cli.exe --dump C:\Windows\Minidump\arquivo.dmp`.
 
+## Atualização automática
+
+O botão **⬆ Atualizações** (e uma verificação automática a cada 12 horas) consulta a release mais
+recente deste repositório no GitHub. Se a versão for maior que a instalada, aparece uma faixa verde
+**Atualizar agora**: o app baixa o zip, troca o `DiagnosisMF.exe` (e o `diagnosismf-cli.exe`) na
+mesma pasta e reabre sozinho.
+
+Para publicar uma versão nova:
+1. Aumente `<Version>` em `src/DiagnosticoWin.App/DiagnosticoWin.App.csproj`.
+2. Gere o zip com `DiagnosisMF.exe` e `diagnosismf-cli.exe` (comando de publish no fim deste README).
+3. No GitHub: **Releases → Draft a new release**, tag `vX.Y.Z` (igual à `<Version>`), anexe o zip
+   com "DiagnosisMF" no nome (ex.: `DiagnosisMF-v0.5.0.zip`) e publique.
+
 ## O que é analisado
 
 | Fonte | O que vira |
@@ -65,5 +78,6 @@ src/DiagnosticoWin.Cli    versão de linha de comando
 tests/                    testes (minidump sintético, regras, deduplicação)
 ```
 
-Compilar: `dotnet build` (SDK .NET 10). Gerar o .exe único:
-`dotnet publish src/DiagnosticoWin.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`
+Compilar: `dotnet build` (SDK .NET 10). Gerar os .exe leves (precisam do .NET 10 Desktop Runtime):
+`dotnet publish src/DiagnosticoWin.App -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -o out`
+`dotnet publish src/DiagnosticoWin.Cli -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -o out`

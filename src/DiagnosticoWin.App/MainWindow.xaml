@@ -36,6 +36,8 @@
                               SelectedItem="{Binding SelectedPeriod}" VerticalContentAlignment="Center" Padding="8,6"/>
                     <Button Style="{StaticResource PrimaryButton}" Content="🔄  Examinar agora" Click="Scan_Click" IsEnabled="{Binding NotBusy}"/>
                     <Button Style="{StaticResource PrimaryButton}" Content="📄  Exportar relatório" Click="Export_Click" IsEnabled="{Binding NotBusy}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="⬆  Atualizações" Click="CheckUpdates_Click" IsEnabled="{Binding NotUpdating}"
+                            ToolTip="Procurar versão nova do Diagnosis MF no GitHub"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -45,7 +47,8 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <CheckBox Content="Monitorar em tempo real e avisar" IsChecked="{Binding Monitor}" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                    <CheckBox Content="Iniciar com o Windows (na bandeja)" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center"/>
+                    <CheckBox Content="Iniciar com o Windows (na bandeja)" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                    <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock Text="{Binding Status}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
@@ -53,6 +56,16 @@
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="24,16,24,24">
+
+                <!-- Atualização disponível -->
+                <Border Background="#DCFCE7" BorderBrush="#16A34A" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14"
+                        Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Background="#16A34A" Foreground="White"
+                                Content="Atualizar agora" Click="InstallUpdate_Click" IsEnabled="{Binding NotUpdating}"/>
+                        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#14532D" Text="{Binding UpdateText}"/>
+                    </DockPanel>
+                </Border>
 
                 <!-- Aviso de administrador -->
                 <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14"

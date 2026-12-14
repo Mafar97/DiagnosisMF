@@ -52,7 +52,10 @@ public partial class MainWindow : Window
         tray.BalloonTipClicked += (_, _) => ShowFromTray();
 
         vm.Monitor = settings.Monitor;
+        Updater.CleanupOld();
         Loaded += async (_, _) => await ScanAsync();
+        if (settings.AutoCheckUpdates && DateTime.Now - settings.LastUpdateCheck > TimeSpan.FromHours(12))
+            _ = CheckUpdatesAsync(silent: true);
         if (startHidden) _ = ScanAsync(notifyNewSinceLastRun: true);
     }
 
@@ -195,6 +198,63 @@ public partial class MainWindow : Window
             ExitApp();
         }
         catch (Win32Exception) { /* o usuário recusou o UAC */ }
+    }
+
+    // ------------------------------------------------------------ atualização
+
+    UpdateInfo? pendingUpdate;
+
+    async Task CheckUpdatesAsync(bool silent)
+    {
+        if (vm.Updating) return;
+        vm.Updating = true;
+        try
+        {
+            if (!silent) vm.Status = "Procurando atualizações...";
+            pendingUpdate = await Updater.CheckAsync();
+            settings.LastUpdateCheck = DateTime.Now;
+            settings.Save();
+            if (pendingUpdate != null)
+            {
+                vm.UpdateText = $"Nova versão do Diagnosis MF disponível: {pendingUpdate.Tag} (você está na v{Updater.Current}).";
+                vm.UpdateAvailable = true;
+                if (silent && !IsVisible)
+                    Notify("Diagnosis MF", $"Versão {pendingUpdate.Tag} disponível. Abra o app para atualizar.", Forms.ToolTipIcon.Info);
+                if (!silent) vm.Status = "Atualização encontrada.";
+            }
+            else if (!silent)
+            {
+                vm.UpdateAvailable = false;
+                vm.Status = $"Você já está na versão mais recente (v{Updater.Current}).";
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!silent) vm.Status = "Não foi possível procurar atualizações: " + ex.Message;
+        }
+        finally { vm.Updating = false; }
+    }
+
+    async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckUpdatesAsync(silent: false);
+
+    async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (pendingUpdate == null) return;
+        vm.Updating = true;
+        try
+        {
+            await Updater.InstallAsync(pendingUpdate, new Progress<string>(s => vm.Status = s));
+            ExitApp(); // a versão nova já foi aberta e assume o lugar
+        }
+        catch (UnauthorizedAccessException)
+        {
+            vm.Status = "Sem permissão para trocar o arquivo nesta pasta. Mova o app para uma pasta sua (ex.: Documentos) ou abra como administrador e tente de novo.";
+        }
+        catch (Exception ex)
+        {
+            vm.Status = "A atualização falhou: " + ex.Message;
+        }
+        finally { vm.Updating = false; }
     }
 
     // ------------------------------------------------------------ bandeja

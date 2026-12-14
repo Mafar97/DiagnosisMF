@@ -68,6 +68,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         set { try { Settings.StartWithWindows = value; } catch (Exception ex) { Status = "Não foi possível alterar a inicialização: " + ex.Message; } Raise(nameof(StartWithWindows)); }
     }
 
+    bool updateAvailable;
+    public bool UpdateAvailable { get => updateAvailable; set => Set(ref updateAvailable, value); }
+    string updateText = "";
+    public string UpdateText { get => updateText; set => Set(ref updateText, value); }
+    bool updating;
+    public bool Updating { get => updating; set { Set(ref updating, value); Raise(nameof(NotUpdating)); } }
+    public bool NotUpdating => !Updating;
+    public string VersionText => $"v{Updater.Current}";
+
     bool showAdminHint;
     public bool ShowAdminHint { get => showAdminHint; set => Set(ref showAdminHint, value); }
 

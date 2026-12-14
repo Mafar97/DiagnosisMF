@@ -11,6 +11,8 @@ public sealed class Settings
     public int PeriodDays { get; set; } = 7;
     public bool Monitor { get; set; } = true;
     public bool ShowUnknown { get; set; }
+    public bool AutoCheckUpdates { get; set; } = true;
+    public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
 
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DiagnosticoWin");
     static string FilePath => Path.Combine(Dir, "config.json");
