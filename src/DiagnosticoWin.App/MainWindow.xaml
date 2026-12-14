@@ -1,0 +1,163 @@
+<Window x:Class="DiagnosticoWin.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Diagnosis MF" Height="820" Width="1080" MinWidth="760" MinHeight="520"
+        Background="{StaticResource PageBg}" FontFamily="Segoe UI" FontSize="13"
+        Icon="app.ico" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
+        <Style x:Key="SummaryCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBg}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Cabeçalho -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Accent}" Padding="24,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="logo.png" Width="48" Height="48" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Diagnosis MF" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Subtitle}" Foreground="#C7D2FE" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox Width="150" ItemsSource="{Binding Periods}" DisplayMemberPath="Label"
+                              SelectedItem="{Binding SelectedPeriod}" VerticalContentAlignment="Center" Padding="8,6"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="🔄  Examinar agora" Click="Scan_Click" IsEnabled="{Binding NotBusy}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="📄  Exportar relatório" Click="Export_Click" IsEnabled="{Binding NotBusy}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Rodapé -->
+        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="24,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <CheckBox Content="Monitorar em tempo real e avisar" IsChecked="{Binding Monitor}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="Iniciar com o Windows (na bandeja)" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Status}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,16,24,24">
+
+                <!-- Aviso de administrador -->
+                <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14"
+                        Visibility="{Binding ShowAdminHint, Converter={StaticResource BoolVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Background="#F59E0B" Foreground="White"
+                                Content="Reabrir como administrador" Click="Elevate_Click"/>
+                        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#78350F"
+                                   Text="Sem permissão de administrador o app lê os logs, mas não consegue abrir os arquivos de tela azul (minidumps) para descobrir qual driver causou o problema."/>
+                    </DockPanel>
+                </Border>
+
+                <!-- Resumo -->
+                <UniformGrid Columns="4" Margin="0,0,-12,16">
+                    <Border Style="{StaticResource SummaryCard}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding CountBsod}" FontSize="28" FontWeight="SemiBold" Foreground="#DC2626"/>
+                            <TextBlock Text="Telas azuis" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SummaryCard}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding CountShutdown}" FontSize="28" FontWeight="SemiBold" Foreground="#EA580C"/>
+                            <TextBlock Text="Desligamentos inesperados" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SummaryCard}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding CountApps}" FontSize="28" FontWeight="SemiBold" Foreground="#D97706"/>
+                            <TextBlock Text="Programas que travaram" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SummaryCard}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding CountDrivers}" FontSize="28" FontWeight="SemiBold" Foreground="#1E40AF"/>
+                            <TextBlock Text="Drivers e hardware" Foreground="{StaticResource Muted}"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Filtros -->
+                <DockPanel Margin="0,0,0,10">
+                    <CheckBox DockPanel.Dock="Right" Content="Mostrar também erros não classificados" IsChecked="{Binding ShowUnknown}" VerticalAlignment="Center"/>
+                    <ComboBox DockPanel.Dock="Left" Width="210" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" Padding="8,5" Margin="0,0,10,0"/>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" Margin="0,0,16,0"
+                             ToolTip="Buscar por programa, driver ou código"/>
+                </DockPanel>
+
+                <!-- Estado vazio / carregando -->
+                <Border Background="White" CornerRadius="10" Padding="24" Visibility="{Binding ShowEmpty, Converter={StaticResource BoolVis}}">
+                    <TextBlock Text="{Binding EmptyText}" FontSize="15" TextAlignment="Center" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Lista de problemas -->
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource CardBg}" CornerRadius="10" Margin="0,0,0,10"
+                                    BorderBrush="{StaticResource Border}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="{Binding SeverityBrush}" CornerRadius="10,0,0,10"/>
+                                    <StackPanel Grid.Column="1" Margin="16,12,16,12">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Background="{Binding SeverityBrush}" CornerRadius="10" Padding="8,1">
+                                                <TextBlock Text="{Binding SeverityText}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border DockPanel.Dock="Right" Background="#EEF2FF" CornerRadius="10" Padding="8,1" Margin="0,0,6,0"
+                                                    Visibility="{Binding HasOccurrences, Converter={StaticResource BoolVis}}">
+                                                <TextBlock Text="{Binding OccurrencesText}" Foreground="#3730A3" FontSize="11" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Header}" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,4"/>
+                                        <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Foreground="#1F2937" LineHeight="19"/>
+                                        <TextBlock Text="{Binding CulpritText}" Foreground="#3730A3" FontWeight="SemiBold" Margin="0,6,0,0"
+                                                   Visibility="{Binding HasCulprit, Converter={StaticResource BoolVis}}"/>
+                                        <Expander Header="Como resolver" Margin="0,8,0,0" IsExpanded="True" FontWeight="SemiBold"
+                                                  Visibility="{Binding HasSteps, Converter={StaticResource BoolVis}}">
+                                            <ItemsControl ItemsSource="{Binding Steps}" Margin="20,6,0,0" FontWeight="Normal">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Expander>
+                                        <Expander Header="Detalhes técnicos" Margin="0,4,0,0" Foreground="{StaticResource Muted}">
+                                            <StackPanel Margin="20,6,0,0">
+                                                <TextBox Text="{Binding Technical, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                         FontFamily="Consolas" FontSize="12" BorderThickness="0" Background="#F8FAFC" Padding="8"/>
+                                                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Content="Copiar detalhes"
+                                                        Click="CopyDetails_Click" Tag="{Binding}" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

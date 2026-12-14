@@ -1,0 +1,241 @@
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Principal;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using DiagnosticoWin.Core.Analysis;
+using DiagnosticoWin.Core.Collectors;
+using DiagnosticoWin.Core.Models;
+using Forms = System.Windows.Forms;
+
+namespace DiagnosticoWin.App;
+
+public partial class MainWindow : Window
+{
+    readonly MainViewModel vm = new();
+    readonly DiagnosticService service = new();
+    readonly Settings settings = Settings.Load();
+    readonly Forms.NotifyIcon tray;
+    EventMonitor? monitor;
+    ScanResult? last;
+    bool reallyExit;
+    DispatcherTimer? rescanTimer;
+
+    public MainWindow(bool startHidden)
+    {
+        InitializeComponent();
+        DataContext = vm;
+
+        vm.ShowAdminHint = !IsAdmin();
+        vm.SelectedPeriod = vm.Periods.FirstOrDefault(p => p.Days == settings.PeriodDays) ?? vm.Periods[1];
+        vm.ShowUnknown = settings.ShowUnknown;
+        vm.PeriodChanged += () => { settings.PeriodDays = vm.SelectedPeriod.Days; settings.Save(); _ = ScanAsync(); };
+        vm.ShowUnknownChanged += () => { settings.ShowUnknown = vm.ShowUnknown; settings.Save(); _ = ScanAsync(); };
+        vm.MonitorChanged += SetMonitoring;
+
+        tray = new Forms.NotifyIcon
+        {
+            Icon = LoadIcon(),
+            Text = "Diagnosis MF",
+            Visible = true,
+            ContextMenuStrip = new Forms.ContextMenuStrip()
+        };
+        tray.ContextMenuStrip.Items.Add("Abrir", null, (_, _) => ShowFromTray());
+        tray.ContextMenuStrip.Items.Add("Examinar agora", null, (_, _) => { ShowFromTray(); _ = ScanAsync(); });
+        tray.ContextMenuStrip.Items.Add("Sair", null, (_, _) => ExitApp());
+        tray.DoubleClick += (_, _) => ShowFromTray();
+        tray.BalloonTipClicked += (_, _) => ShowFromTray();
+
+        vm.Monitor = settings.Monitor;
+        Loaded += async (_, _) => await ScanAsync();
+        if (startHidden) _ = ScanAsync(notifyNewSinceLastRun: true);
+    }
+
+    static System.Drawing.Icon LoadIcon()
+    {
+        try
+        {
+            var s = Application.GetResourceStream(new Uri("pack://application:,,,/app.ico"))?.Stream;
+            if (s != null) return new System.Drawing.Icon(s);
+        }
+        catch { }
+        return System.Drawing.SystemIcons.Information;
+    }
+
+    static bool IsAdmin()
+    {
+        using var id = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
+    async Task ScanAsync(bool notifyNewSinceLastRun = false)
+    {
+        if (vm.Busy) return;
+        vm.Busy = true;
+        vm.Status = "Examinando...";
+        try
+        {
+            var period = TimeSpan.FromDays(vm.SelectedPeriod.Days);
+            bool unknown = vm.ShowUnknown;
+            last = await Task.Run(() => service.Scan(period, unknown));
+            vm.SetIncidents(last.Incidents);
+            vm.Subtitle = $"Último exame: {last.ScannedAt:dd/MM/yyyy HH:mm} · {vm.SelectedPeriod.Label.ToLowerInvariant()}";
+            vm.Status = $"{last.EventsRead} eventos e {last.DumpsRead} arquivos de dump analisados." +
+                        (last.IgnoredSummary != null ? "  " + last.IgnoredSummary : "") +
+                        (last.Warnings.Count > 0 ? "  Aviso: " + string.Join(" ", last.Warnings.Take(2)) : "");
+
+            if (notifyNewSinceLastRun && settings.LastSeen > DateTime.MinValue)
+            {
+                var news = last.Incidents.Where(i => i.Timestamp > settings.LastSeen && i.Severity >= Severity.Alta).ToList();
+                if (news.Count > 0)
+                    Notify(news.Count == 1 ? news[0].CategoryLabel : $"{news.Count} problemas graves desde a última vez",
+                           news[0].Title, Forms.ToolTipIcon.Warning);
+            }
+            settings.LastSeen = DateTime.Now;
+            settings.Save();
+        }
+        catch (Exception ex)
+        {
+            vm.Status = "Erro ao examinar: " + ex.Message;
+        }
+        finally { vm.Busy = false; }
+    }
+
+    void SetMonitoring(bool on)
+    {
+        settings.Monitor = on;
+        settings.Save();
+        monitor?.Dispose();
+        monitor = null;
+        if (!on) return;
+        try
+        {
+            monitor = new EventMonitor();
+            monitor.EventArrived += OnLiveEvent;
+            monitor.Start();
+        }
+        catch (Exception ex) { vm.Status = "Não foi possível monitorar em tempo real: " + ex.Message; }
+    }
+
+    void OnLiveEvent(RawEvent e)
+    {
+        var inc = service.Diagnoser.FromEvent(e, vm.ShowUnknown);
+        if (inc == null) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            // Telas azuis e desligamentos precisam ser ligados ao minidump: refazemos o exame completo.
+            if (inc.Category is IncidentCategory.TelaAzul or IncidentCategory.DesligamentoInesperado)
+                ScheduleRescan();
+            else
+                vm.AddLive(inc);
+
+            if (inc.Severity >= Severity.Media)
+                Notify(inc.CategoryLabel, inc.Title, inc.Severity >= Severity.Alta ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info);
+        });
+    }
+
+    void ScheduleRescan()
+    {
+        rescanTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        rescanTimer.Stop();
+        rescanTimer.Tick -= RescanTick;
+        rescanTimer.Tick += RescanTick;
+        rescanTimer.Start();
+    }
+
+    void RescanTick(object? s, EventArgs e) { rescanTimer!.Stop(); _ = ScanAsync(); }
+
+    void Notify(string title, string text, Forms.ToolTipIcon icon)
+    {
+        if (text.Length > 250) text = text[..247] + "...";
+        tray.ShowBalloonTip(8000, title, text, icon);
+    }
+
+    // ------------------------------------------------------------ botões
+
+    async void Scan_Click(object sender, RoutedEventArgs e) => await ScanAsync();
+
+    void Export_Click(object sender, RoutedEventArgs e)
+    {
+        if (last == null) return;
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            FileName = $"diagnostico-windows-{DateTime.Now:yyyy-MM-dd-HHmm}.md",
+            Filter = "Relatório (*.md)|*.md|Texto (*.txt)|*.txt"
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        var report = new ScanResult
+        {
+            Incidents = vm.Items.Select(i => i.Model).ToList(),
+            Warnings = last.Warnings, Ignored = last.Ignored, ShowsAll = last.ShowsAll, EventsRead = last.EventsRead, DumpsRead = last.DumpsRead, ScannedAt = last.ScannedAt
+        };
+        File.WriteAllText(dlg.FileName, DiagnosticService.ToMarkdown(report, vm.SelectedPeriod.Label.ToLowerInvariant()));
+        vm.Status = "Relatório salvo em " + dlg.FileName;
+    }
+
+    void CopyDetails_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is IncidentItem item)
+        {
+            Clipboard.SetText(item.Title + Environment.NewLine + item.Technical);
+            vm.Status = "Detalhes copiados.";
+        }
+    }
+
+    void Elevate_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" });
+            ExitApp();
+        }
+        catch (Win32Exception) { /* o usuário recusou o UAC */ }
+    }
+
+    // ------------------------------------------------------------ bandeja
+
+    void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // Fechar a janela mantém o monitor rodando na bandeja (se estiver ligado).
+        if (!reallyExit && vm.Monitor)
+        {
+            e.Cancel = true;
+            Hide();
+            Notify("Diagnosis MF", "Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair.", Forms.ToolTipIcon.Info);
+            return;
+        }
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        monitor?.Dispose();
+        tray.Visible = false;
+        tray.Dispose();
+        base.OnClosed(e);
+        Application.Current.Shutdown();
+    }
+
+    public void ExitApp()
+    {
+        reallyExit = true;
+        // Remove o ícone da bandeja já, para não ficar um ícone "fantasma" no relógio.
+        monitor?.Dispose();
+        monitor = null;
+        tray.Visible = false;
+        Close();
+        Application.Current.Shutdown();
+    }
+}

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DiagnosticoWin.App/DiagnosticoWin.App.csproj" />
+    <Project Path="src/DiagnosticoWin.Cli/DiagnosticoWin.Cli.csproj" />
+    <Project Path="src/DiagnosticoWin.Core/DiagnosticoWin.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DiagnosticoWin.Tests/DiagnosticoWin.Tests.csproj" />
+  </Folder>
+</Solution>

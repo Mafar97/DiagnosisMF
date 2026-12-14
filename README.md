@@ -1,0 +1,69 @@
+# Diagnosis MF
+
+Substituto amigável do Visualizador de Eventos: lê os logs do Windows e os arquivos de tela azul
+(minidumps) e explica em português o que aconteceu, quem provavelmente causou e como resolver.
+
+## Como usar
+
+1. Rode `DiagnosisMF.exe` (não precisa instalar nada; .NET já vai embutido).
+2. Clique em **Reabrir como administrador** na faixa amarela. Sem isso o app não consegue abrir
+   `C:\Windows\Minidump`, que é de onde sai o nome do driver culpado nas telas azuis.
+3. Escolha o período (24 h, 7, 30 ou 90 dias). Cada problema mostra:
+   - título em linguagem simples, quando aconteceu ("há 5 minutos") e quantas vezes repetiu;
+   - o componente suspeito (driver, DLL, programa) e a confiança;
+   - passos de **Como resolver**, do mais provável ao menos provável;
+   - **Detalhes técnicos** (código, parâmetros, arquivo de dump, mensagem original) para copiar.
+4. **Monitorar em tempo real** deixa um ícone na bandeja e avisa assim que algo novo acontece.
+   **Iniciar com o Windows** abre o app escondido na bandeja e avisa sobre telas azuis que
+   aconteceram antes do reinício.
+5. **Exportar relatório** salva um `.md` para mandar a alguém ou colar num fórum.
+
+Linha de comando: `diagnosismf-cli.exe 30` (relatório dos últimos 30 dias) ou
+`diagnosismf-cli.exe --dump C:\Windows\Minidump\arquivo.dmp`.
+
+## O que é analisado
+
+| Fonte | O que vira |
+|---|---|
+| System: WER-SystemErrorReporting 1001 (BugCheck) + minidump | Tela azul com código traduzido e driver suspeito |
+| System: Kernel-Power 41 / EventLog 6008 | Desligamento inesperado (falta de energia, congelamento, botão segurado) |
+| Application: Application Error 1000 | Programa fechou sozinho, com a exceção e o módulo culpado (ex.: DLL da NVIDIA) |
+| Application: Application Hang 1002, .NET Runtime 1026 | Programa congelou / erro .NET |
+| System: Display 4101, nvlddmkm | Driver de vídeo reiniciado (tela piscou/ficou preta) |
+| WHEA-Logger 1/17/18/19/47 | Erros de hardware (CPU, RAM, PCIe) |
+| disk 7/11/51/153, Ntfs 55, stornvme/storahci 129 | Problemas de disco e SSD |
+| Service Control Manager 7000/7009/7011/7023/7026/7031/7034 | Serviços e drivers que falharam |
+| Kernel-PnP 219, Resource-Exhaustion 2004, Kernel-Processor-Power 37 | Driver não carregou, falta de memória, CPU limitada por temperatura |
+| `C:\Windows\LiveKernelReports` | Travamentos recuperados (vídeo/USB) sem tela azul |
+
+A leitura usa os *dados* dos eventos, não o texto da mensagem, então funciona com o Windows em
+qualquer idioma (inclusive japonês).
+
+## Como o driver culpado é encontrado
+
+O leitor de minidump (`KernelDumpReader`) lê o cabeçalho `PAGEDU64` (código e parâmetros) e, nos
+dumps de triagem, a lista de drivers carregados com endereços, o contexto da CPU e a pilha.
+Em seguida procura, nesta ordem: parâmetros da tela azul que apontam para dentro de um driver,
+endereço da exceção, instrução que falhou e endereços na pilha. Drivers de terceiros têm prioridade
+sobre componentes do Windows (que costumam ser só a vítima). É uma versão simplificada do
+`!analyze -v` do WinDbg: acerta a maioria dos casos comuns, mas casos de corrupção de memória
+podem apontar o driver errado.
+
+## Base de regras
+
+`src/DiagnosticoWin.Core/Rules/knowledge.json` tem 41 códigos de tela azul, 19 códigos de exceção
+e ~190 drivers/DLLs (vídeo, áudio, rede, Wi-Fi, armazenamento, antivírus, anti-cheat, RGB...).
+Para acrescentar regras sem recompilar, crie `%AppData%\DiagnosticoWin\regras.json` com a mesma
+estrutura; ele é somado à base (e tem prioridade).
+
+## Estrutura
+
+```
+src/DiagnosticoWin.Core   leitura de logs, minidumps, base de regras e diagnóstico (testável fora do Windows)
+src/DiagnosticoWin.App    interface WPF, bandeja e notificações
+src/DiagnosticoWin.Cli    versão de linha de comando
+tests/                    testes (minidump sintético, regras, deduplicação)
+```
+
+Compilar: `dotnet build` (SDK .NET 10). Gerar o .exe único:
+`dotnet publish src/DiagnosticoWin.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`
