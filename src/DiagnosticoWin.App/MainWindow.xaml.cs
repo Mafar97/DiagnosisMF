@@ -47,12 +47,18 @@ public partial class MainWindow : Window
         };
         tray.ContextMenuStrip.Items.Add("Abrir", null, (_, _) => ShowFromTray());
         tray.ContextMenuStrip.Items.Add("Examinar agora", null, (_, _) => { ShowFromTray(); _ = ScanAsync(); });
+        tray.ContextMenuStrip.Items.Add("Criar atalho na Área de Trabalho", null, (_, _) =>
+        {
+            try { Shortcuts.CreateDesktop(); Notify("Diagnosis MF", "Atalho criado na Área de Trabalho.", Forms.ToolTipIcon.Info); }
+            catch (Exception ex) { Notify("Diagnosis MF", "Não foi possível criar o atalho: " + ex.Message, Forms.ToolTipIcon.Warning); }
+        });
         tray.ContextMenuStrip.Items.Add("Sair", null, (_, _) => ExitApp());
         tray.DoubleClick += (_, _) => ShowFromTray();
         tray.BalloonTipClicked += (_, _) => ShowFromTray();
 
         vm.Monitor = settings.Monitor;
         Updater.CleanupOld();
+        Shortcuts.Ensure(settings);
         Loaded += async (_, _) => await ScanAsync();
         if (settings.AutoCheckUpdates && DateTime.Now - settings.LastUpdateCheck > TimeSpan.FromHours(12))
             _ = CheckUpdatesAsync(silent: true);
