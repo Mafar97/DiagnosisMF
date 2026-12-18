@@ -22,6 +22,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
     void Raise(params string[] names) { foreach (var n in names) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n)); }
 
+    public PerformanceViewModel Perf { get; } = new();
+
     public List<PeriodOption> Periods { get; } = new()
     {
         new("Últimas 24 horas", 1), new("Últimos 7 dias", 7), new("Últimos 30 dias", 30), new("Últimos 90 dias", 90)

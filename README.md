@@ -21,6 +21,16 @@ Substituto amigável do Visualizador de Eventos: lê os logs do Windows e os arq
 Linha de comando: `diagnosismf-cli.exe 30` (relatório dos últimos 30 dias) ou
 `diagnosismf-cli.exe --dump C:\Windows\Minidump\arquivo.dmp`.
 
+## Aba Desempenho
+
+Mostra ao vivo o uso de CPU, RAM, GPU, memória de vídeo, disco e rede (os mesmos contadores do
+Gerenciador de Tarefas) e o programa que mais usa CPU e RAM. A cada 5 segundos faz uma leitura e a
+cada 5 minutos grava um resumo com **média e pico** de cada componente e o programa que mais usava
+no momento do pico. Os registros ficam em `%LocalAppData%\DiagnosisMF\desempenho\AAAA-MM-DD.csv`
+(um por dia, abre no Excel) e são apagados depois de 10 dias. A aba tem gráfico por componente,
+tabela de picos do período (3 h, 24 h, 3 dias ou 10 dias) e a lista dos registros.
+Só grava enquanto o app está aberto ou na bandeja: use "Iniciar com o Windows".
+
 ## Atualização automática
 
 O botão **⬆ Atualizações** (e uma verificação automática a cada 12 horas) consulta a release mais

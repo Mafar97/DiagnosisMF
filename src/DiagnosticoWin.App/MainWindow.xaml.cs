@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using DiagnosticoWin.Core.Analysis;
 using DiagnosticoWin.Core.Collectors;
 using DiagnosticoWin.Core.Models;
+using DiagnosticoWin.Core.Monitoring;
 using Forms = System.Windows.Forms;
 
 namespace DiagnosticoWin.App;
@@ -25,6 +26,10 @@ public partial class MainWindow : Window
     ScanResult? last;
     bool reallyExit;
     DispatcherTimer? rescanTimer;
+    PerfSampler? sampler;
+    readonly PerfAggregator perfAgg = new(TimeSpan.FromMinutes(5));
+    readonly PerfStore perfStore = new(PerfStore.DefaultFolder, keepDays: 10);
+    readonly object perfLock = new();
 
     public MainWindow(bool startHidden)
     {
@@ -59,6 +64,7 @@ public partial class MainWindow : Window
         vm.Monitor = settings.Monitor;
         Updater.CleanupOld();
         Shortcuts.Ensure(settings);
+        StartPerformance();
         Loaded += async (_, _) => await ScanAsync();
         if (settings.AutoCheckUpdates && DateTime.Now - settings.LastUpdateCheck > TimeSpan.FromHours(12))
             _ = CheckUpdatesAsync(silent: true);
@@ -206,6 +212,62 @@ public partial class MainWindow : Window
         catch (Win32Exception) { /* o usuário recusou o UAC */ }
     }
 
+    // ------------------------------------------------------------ desempenho
+
+    void StartPerformance()
+    {
+        try { perfStore.Cleanup(DateTime.Now); } catch { }
+        vm.Perf.PeriodChanged += LoadPerfHistory;
+        LoadPerfHistory();
+        try
+        {
+            sampler = new PerfSampler(TimeSpan.FromSeconds(5));
+            sampler.Sampled += OnPerfSample;
+            sampler.Start();
+        }
+        catch (Exception ex) { vm.Perf.LiveStatus = "Não foi possível ler os contadores de desempenho: " + ex.Message; }
+    }
+
+    void OnPerfSample(PerfSample s)
+    {
+        PerfBucket? closed;
+        lock (perfLock) closed = perfAgg.Add(s);
+        if (closed != null)
+        {
+            try { perfStore.Append(closed); } catch { }
+            if (closed.Start.Date != s.Time.Date) try { perfStore.Cleanup(s.Time); } catch { }
+        }
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!IsVisible) return; // na bandeja: só grava, não redesenha
+            vm.Perf.ShowLive(s);
+            if (closed != null) LoadPerfHistory();
+        });
+    }
+
+    void LoadPerfHistory()
+    {
+        var now = DateTime.Now;
+        var list = perfStore.Load(now - vm.Perf.PeriodSpan, now);
+        lock (perfLock)
+            if (perfAgg.Current is { Samples: > 0 } cur) list.Add(cur); // bloco em andamento
+        vm.Perf.SetHistory(list);
+    }
+
+    void FlushPerformance()
+    {
+        sampler?.Dispose();
+        sampler = null;
+        PerfBucket? last;
+        lock (perfLock) last = perfAgg.Flush();
+        if (last != null) try { perfStore.Append(last); } catch { }
+    }
+
+    void OpenPerfFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo(perfStore.Folder) { UseShellExecute = true }); } catch { }
+    }
+
     // ------------------------------------------------------------ atualização
 
     UpdateInfo? pendingUpdate;
@@ -276,6 +338,7 @@ public partial class MainWindow : Window
     void ShowFromTray()
     {
         Show();
+        LoadPerfHistory();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
@@ -295,6 +358,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        FlushPerformance();
         monitor?.Dispose();
         tray.Visible = false;
         tray.Dispose();

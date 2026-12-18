@@ -1,6 +1,7 @@
 <Window x:Class="DiagnosticoWin.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DiagnosticoWin.App"
         Title="Diagnosis MF" Height="820" Width="1080" MinWidth="760" MinHeight="520"
         Background="{StaticResource PageBg}" FontFamily="Segoe UI" FontSize="13"
         Icon="app.ico" WindowStartupLocation="CenterScreen">
@@ -54,7 +55,9 @@
             </DockPanel>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <TabControl x:Name="Tabs" BorderThickness="0" Background="{StaticResource PageBg}" Padding="0" Margin="0,6,0,0">
+          <TabItem Header="  Problemas  " FontSize="14">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" FontSize="13">
             <StackPanel Margin="24,16,24,24">
 
                 <!-- Atualização disponível -->
@@ -172,5 +175,89 @@
                 </ItemsControl>
             </StackPanel>
         </ScrollViewer>
+          </TabItem>
+
+          <TabItem Header="  Desempenho  " FontSize="14" DataContext="{Binding Perf}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" FontSize="13">
+              <StackPanel Margin="24,16,24,24">
+                <TextBlock Text="Agora" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <UniformGrid Columns="6" Margin="0,0,-12,8">
+                    <Border Style="{StaticResource SummaryCard}"><StackPanel>
+                        <TextBlock Text="{Binding CpuNow}" FontSize="24" FontWeight="SemiBold" Foreground="#1E40AF"/>
+                        <TextBlock Text="Processador (CPU)" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                    <Border Style="{StaticResource SummaryCard}"><StackPanel>
+                        <TextBlock Text="{Binding RamNow}" FontSize="24" FontWeight="SemiBold" Foreground="#7C3AED" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Memória RAM" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                    <Border Style="{StaticResource SummaryCard}"><StackPanel>
+                        <TextBlock Text="{Binding GpuNow}" FontSize="24" FontWeight="SemiBold" Foreground="#DC2626"/>
+                        <TextBlock Text="Placa de vídeo (GPU)" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                    <Border Style="{StaticResource SummaryCard}"><StackPanel>
+                        <TextBlock Text="{Binding VramNow}" FontSize="24" FontWeight="SemiBold" Foreground="#EA580C"/>
+                        <TextBlock Text="Memória de vídeo" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                    <Border Style="{StaticResource SummaryCard}"><StackPanel>
+                        <TextBlock Text="{Binding DiskNow}" FontSize="24" FontWeight="SemiBold" Foreground="#0D9488"/>
+                        <TextBlock Text="Disco (tempo ativo)" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                    <Border Style="{StaticResource SummaryCard}"><StackPanel>
+                        <TextBlock Text="{Binding NetNow}" FontSize="15" FontWeight="SemiBold" Foreground="#16A34A" Margin="0,6,0,6" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Rede" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                </UniformGrid>
+                <TextBlock Text="{Binding TopNow}" Foreground="#1F2937" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding LiveStatus}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,18"/>
+
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="Histórico" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Abrir pasta dos registros (CSV)" Click="OpenPerfFolder_Click"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ComboBox Width="170" ItemsSource="{Binding Metrics}" SelectedItem="{Binding Metric}" Padding="8,5" Margin="0,0,8,0"/>
+                        <ComboBox Width="160" ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" Padding="8,5"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="8" Height="260">
+                    <local:PerfChart Buckets="{Binding Buckets}" Metric="{Binding Metric}"/>
+                </Border>
+
+                <TextBlock Text="Picos do período" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="14,8">
+                    <ItemsControl ItemsSource="{Binding Peaks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Component}" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#DC2626" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding When}" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Detail}" Foreground="#1F2937" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
+                <TextBlock Text="Registros a cada 5 minutos (média / pico)" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#EEF0F4" Background="White" BorderBrush="{StaticResource Border}"
+                          RowHeight="24" MaxHeight="420" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="90"/>
+                        <DataGridTextColumn Header="CPU" Binding="{Binding Cpu}" Width="90"/>
+                        <DataGridTextColumn Header="RAM (pico)" Binding="{Binding Ram}" Width="120"/>
+                        <DataGridTextColumn Header="GPU" Binding="{Binding Gpu}" Width="90"/>
+                        <DataGridTextColumn Header="Mem. vídeo" Binding="{Binding Vram}" Width="85"/>
+                        <DataGridTextColumn Header="Disco" Binding="{Binding Disk}" Width="80"/>
+                        <DataGridTextColumn Header="Rede MB/s" Binding="{Binding Net}" Width="100"/>
+                        <DataGridTextColumn Header="Programa no pico de CPU" Binding="{Binding Process}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Foreground="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                           Text="Só grava enquanto o Diagnosis MF está aberto ou na bandeja. Marque 'Iniciar com o Windows' para ter o histórico completo. Temperaturas não são medidas: o Windows não as fornece sem drivers especiais."/>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>
