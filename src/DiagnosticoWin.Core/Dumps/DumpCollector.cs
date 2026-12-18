@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using DiagnosticoWin.Core.Models;
 using DiagnosticoWin.Core.Rules;
 
@@ -27,7 +28,7 @@ public static class DumpCollector
             }
             catch (UnauthorizedAccessException)
             {
-                warnings.Add($"Sem permissão para ler {folder}. Abra o app como administrador para analisar os dumps.");
+                warnings.Add(L.T("Sem permissão para ler {0}. Abra o app como administrador para analisar os dumps.", folder));
                 continue;
             }
             catch (Exception ex) { warnings.Add($"{folder}: {ex.Message}"); continue; }
@@ -43,7 +44,7 @@ public static class DumpCollector
                 }
                 catch (UnauthorizedAccessException)
                 {
-                    warnings.Add($"Sem permissão para ler {Path.GetFileName(f)}. Abra o app como administrador.");
+                    warnings.Add(L.T("Sem permissão para ler {0}. Abra o app como administrador.", Path.GetFileName(f)));
                 }
                 catch (Exception ex) { warnings.Add($"{Path.GetFileName(f)}: {ex.Message}"); }
             }

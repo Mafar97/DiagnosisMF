@@ -31,6 +31,12 @@ no momento do pico. Os registros ficam em `%LocalAppData%\DiagnosisMF\desempenho
 tabela de picos do período (3 h, 24 h, 3 dias ou 10 dias) e a lista dos registros.
 Só grava enquanto o app está aberto ou na bandeja: use "Iniciar com o Windows".
 
+## Idiomas
+
+O app vem em **português (Brasil)** por padrão e também fala **English, Español, 日本語, Tagalog e 简体中文**. Troque no seletor 🌐 do rodapé; o app reinicia já no idioma novo (a escolha fica salva). Diagnósticos, recomendações e o relatório exportado saem no idioma escolhido. Na linha de comando: `diagnosismf-cli 7 --idioma en`.
+
+As traduções ficam em `src/DiagnosticoWin.Core/lang/*.json`, no formato `"texto em português": "tradução"`. Texto sem tradução aparece em português.
+
 ## Atualização automática
 
 O botão **⬆ Atualizações** (e uma verificação automática a cada 12 horas) consulta a release mais

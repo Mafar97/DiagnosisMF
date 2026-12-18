@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 namespace DiagnosticoWin.Core.Models;
 
 public enum IncidentCategory
@@ -60,26 +61,26 @@ public sealed class Incident
 
     public string CategoryLabel => Category switch
     {
-        IncidentCategory.TelaAzul => "Tela azul (BSOD)",
-        IncidentCategory.DesligamentoInesperado => "Desligamento inesperado",
-        IncidentCategory.TravamentoApp => "Programa fechou sozinho",
-        IncidentCategory.AppCongelou => "Programa parou de responder",
-        IncidentCategory.DriverVideo => "Driver de vídeo reiniciado",
-        IncidentCategory.DriverFalhou => "Driver não carregou",
-        IncidentCategory.Hardware => "Erro de hardware",
-        IncidentCategory.Disco => "Problema no disco",
-        IncidentCategory.Servico => "Serviço do Windows falhou",
-        IncidentCategory.Memoria => "Pouca memória",
-        IncidentCategory.Temperatura => "Processador limitado",
-        _ => "Outro erro"
+        IncidentCategory.TelaAzul => L.T("Tela azul (BSOD)"),
+        IncidentCategory.DesligamentoInesperado => L.T("Desligamento inesperado"),
+        IncidentCategory.TravamentoApp => L.T("Programa fechou sozinho"),
+        IncidentCategory.AppCongelou => L.T("Programa parou de responder"),
+        IncidentCategory.DriverVideo => L.T("Driver de vídeo reiniciado"),
+        IncidentCategory.DriverFalhou => L.T("Driver não carregou"),
+        IncidentCategory.Hardware => L.T("Erro de hardware"),
+        IncidentCategory.Disco => L.T("Problema no disco"),
+        IncidentCategory.Servico => L.T("Serviço do Windows falhou"),
+        IncidentCategory.Memoria => L.T("Pouca memória"),
+        IncidentCategory.Temperatura => L.T("Processador limitado"),
+        _ => L.T("Outro erro")
     };
 
     public string SeverityLabel => Severity switch
     {
-        Severity.Critica => "Grave",
-        Severity.Alta => "Alta",
-        Severity.Media => "Média",
-        _ => "Baixa"
+        Severity.Critica => L.T("Grave"),
+        Severity.Alta => L.T("Alta"),
+        Severity.Media => L.T("Média"),
+        _ => L.T("Baixa")
     };
 
     public string TechnicalText =>

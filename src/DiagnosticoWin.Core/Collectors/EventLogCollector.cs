@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System.Diagnostics.Eventing.Reader;
 using System.Runtime.Versioning;
 using DiagnosticoWin.Core.Models;
@@ -27,8 +28,8 @@ public static class EventLogCollector
                 for (EventRecord? r = reader.ReadEvent(); r != null && n < maxPerLog; r = reader.ReadEvent(), n++)
                     using (r) { if (Convert(r, log) is { } e) result.Add(e); }
             }
-            catch (UnauthorizedAccessException) { warnings.Add($"Sem permissão para ler o log {log}."); }
-            catch (EventLogException ex) { warnings.Add($"Erro ao ler o log {log}: {ex.Message}"); }
+            catch (UnauthorizedAccessException) { warnings.Add(L.T("Sem permissão para ler o log {0}.", log)); }
+            catch (EventLogException ex) { warnings.Add(L.T("Erro ao ler o log {0}: {1}", log, ex.Message)); }
         }
         return result;
     }

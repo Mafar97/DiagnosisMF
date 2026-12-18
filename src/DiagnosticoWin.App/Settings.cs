@@ -13,6 +13,7 @@ public sealed class Settings
     public bool ShowUnknown { get; set; }
     public bool AutoCheckUpdates { get; set; } = true;
     public bool DesktopShortcutCreated { get; set; }
+    public string Language { get; set; } = "pt-BR";
     public DateTime LastUpdateCheck { get; set; } = DateTime.MinValue;
 
     static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DiagnosticoWin");

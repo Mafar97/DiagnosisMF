@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -138,7 +139,7 @@ public sealed class KnowledgeBase
     {
         var m = FindModule(fileName);
         var file = FileName(fileName);
-        return m is null || string.IsNullOrEmpty(m.Friendly) ? file : $"{m.Friendly} ({file})";
+        return m is null || string.IsNullOrEmpty(m.Friendly) ? file : $"{L.T(m.Friendly)} ({file})";
     }
 
     /// <summary>Recomendações do módulo + recomendações genéricas do tipo dele.</summary>
@@ -147,9 +148,9 @@ public sealed class KnowledgeBase
         var list = new List<string>();
         var m = FindModule(fileName);
         if (m is null) return list;
-        list.AddRange(m.Recommendations);
+        list.AddRange(m.Recommendations.Select(L.T));
         if (!string.IsNullOrEmpty(m.Kind) && Kinds.TryGetValue(m.Kind, out var k))
-            list.AddRange(k.Recommendations);
+            list.AddRange(k.Recommendations.Select(L.T));
         return list;
     }
 }

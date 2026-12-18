@@ -10,5 +10,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Rules\knowledge.json" LogicalName="DiagnosticoWin.Core.knowledge.json" />
+    <EmbeddedResource Include="lang\*.json" LogicalName="DiagnosticoWin.Core.lang.%(Filename).json" />
   </ItemGroup>
 </Project>

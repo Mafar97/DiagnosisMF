@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -10,6 +11,9 @@ using DiagnosticoWin.Core.Models;
 namespace DiagnosticoWin.App;
 
 public sealed record PeriodOption(string Label, int Days);
+
+/// <summary>Item de lista: chave interna (português) e texto exibido no idioma escolhido.</summary>
+public sealed record Option(string Key, string Label);
 
 public sealed class MainViewModel : INotifyPropertyChanged
 {
@@ -26,12 +30,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public List<PeriodOption> Periods { get; } = new()
     {
-        new("Últimas 24 horas", 1), new("Últimos 7 dias", 7), new("Últimos 30 dias", 30), new("Últimos 90 dias", 90)
+        new(L.T("Últimas 24 horas"), 1), new(L.T("Últimos 7 dias"), 7), new(L.T("Últimos 30 dias"), 30), new(L.T("Últimos 90 dias"), 90)
     };
 
     public const string FilterAll = "Todos os problemas";
     public const string FilterSerious = "Só os graves";
-    public List<string> Filters { get; } = new() { FilterAll, FilterSerious, "Telas azuis e desligamentos", "Programas", "Drivers e hardware", "Disco" };
+    public List<Option> Filters { get; } = new[] { FilterAll, FilterSerious, "Telas azuis e desligamentos", "Programas", "Drivers e hardware", "Disco" }
+        .Select(k => new Option(k, L.T(k))).ToList();
 
     public ObservableCollection<IncidentItem> Items { get; } = new();
     List<Incident> all = new();
@@ -57,17 +62,22 @@ public sealed class MainViewModel : INotifyPropertyChanged
     string status = "";
     public string Status { get => status; set => Set(ref status, value); }
 
-    string subtitle = "Tela azul, travamentos e drivers explicados em português";
+    string subtitle = L.T("Tela azul, travamentos e drivers explicados em português");
     public string Subtitle { get => subtitle; set => Set(ref subtitle, value); }
 
     bool monitor;
     public bool Monitor { get => monitor; set { Set(ref monitor, value); MonitorChanged?.Invoke(value); } }
     public event Action<bool>? MonitorChanged;
 
+    public List<Option> Languages { get; } = L.Languages.Select(l => new Option(l.Code, l.Name)).ToList();
+    string language = L.Language;
+    public string Language { get => language; set { if (language == value) return; Set(ref language, value); LanguageChanged?.Invoke(value); } }
+    public event Action<string>? LanguageChanged;
+
     public bool StartWithWindows
     {
         get { try { return Settings.StartWithWindows; } catch { return false; } }
-        set { try { Settings.StartWithWindows = value; } catch (Exception ex) { Status = "Não foi possível alterar a inicialização: " + ex.Message; } Raise(nameof(StartWithWindows)); }
+        set { try { Settings.StartWithWindows = value; } catch (Exception ex) { Status = L.T("Não foi possível alterar a inicialização: ") + ex.Message; } Raise(nameof(StartWithWindows)); }
     }
 
     bool updateAvailable;
@@ -90,8 +100,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     int Count(params IncidentCategory[] c) => all.Where(i => c.Contains(i.Category)).Sum(i => i.Occurrences);
 
     public bool ShowEmpty => Busy || Items.Count == 0;
-    public string EmptyText => Busy ? "Examinando os logs e os arquivos de tela azul..." :
-        all.Count == 0 ? "Nenhum problema encontrado neste período. 🎉" : "Nenhum problema corresponde ao filtro.";
+    public string EmptyText => Busy ? L.T("Examinando os logs e os arquivos de tela azul...") :
+        all.Count == 0 ? L.T("Nenhum problema encontrado neste período. 🎉") : L.T("Nenhum problema corresponde ao filtro.");
 
     public IReadOnlyList<Incident> All => all;
 

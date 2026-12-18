@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System.Runtime.Versioning;
 using System.Text;
 using DiagnosticoWin.Core.Collectors;
@@ -16,8 +17,8 @@ public sealed class ScanResult
     public bool ShowsAll { get; init; }
     public IReadOnlyDictionary<string, int> Ignored { get; init; } = new Dictionary<string, int>();
     public string? IgnoredSummary => Ignored.Count == 0 ? null :
-        $"{Ignored.Values.Sum()} eventos informativos não viraram item (mais comuns: " +
-        string.Join(", ", Ignored.OrderByDescending(kv => kv.Value).Take(4).Select(kv => $"{kv.Key.Replace("Microsoft-Windows-", "")} ×{kv.Value}")) + ").";
+        L.T("{0} eventos informativos não viraram item (mais comuns: {1}).", Ignored.Values.Sum(),
+        string.Join(", ", Ignored.OrderByDescending(kv => kv.Value).Take(4).Select(kv => $"{kv.Key.Replace("Microsoft-Windows-", "")} ×{kv.Value}")));
     public DateTime ScannedAt { get; init; } = DateTime.Now;
 }
 
@@ -47,32 +48,32 @@ public sealed class DiagnosticService
     public static string ToMarkdown(ScanResult r, string periodLabel)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"# Relatório do Diagnosis MF");
-        sb.AppendLine($"Gerado em {r.ScannedAt:dd/MM/yyyy HH:mm} · período: {periodLabel} · {r.EventsRead} eventos e {r.DumpsRead} dumps analisados");
-        if (r.IgnoredSummary != null) sb.AppendLine(r.IgnoredSummary + (r.ShowsAll ? "" : " Use --todos para ver os avisos inofensivos."));
+        sb.AppendLine(L.T("# Relatório do Diagnosis MF"));
+        sb.AppendLine(L.T("Gerado em {0} · período: {1} · {2} eventos e {3} dumps analisados", r.ScannedAt.ToString(L.DateTimeFormat), periodLabel, r.EventsRead, r.DumpsRead));
+        if (r.IgnoredSummary != null) sb.AppendLine(r.IgnoredSummary + (r.ShowsAll ? "" : L.T(" Use --todos para ver os avisos inofensivos.")));
         sb.AppendLine();
         foreach (var g in r.Incidents.GroupBy(i => i.CategoryLabel).OrderByDescending(g => g.Max(i => i.Severity)))
         {
             int items = g.Count(), occ = g.Sum(i => i.Occurrences);
-            sb.AppendLine($"- **{g.Key}**: {items} {(items == 1 ? "problema" : "problemas")}" + (occ > items ? $" ({occ} ocorrências)" : ""));
+            sb.AppendLine($"- **{g.Key}**: " + (items == 1 ? L.T("1 problema") : L.T("{0} problemas", items)) + (occ > items ? L.T(" ({0} ocorrências)", occ) : ""));
         }
         sb.AppendLine();
         foreach (var i in r.Incidents)
         {
             sb.AppendLine($"## {i.Title}");
-            sb.AppendLine($"*{i.CategoryLabel} · gravidade {i.SeverityLabel} · {TimeText.Relative(i.Timestamp, r.ScannedAt)} ({i.Timestamp:dd/MM/yyyy HH:mm})" +
-                          (i.Occurrences > 1 ? $" · repetiu {i.Occurrences} vezes" : "") + "*");
+            sb.AppendLine("*" + L.T("{0} · gravidade {1} · {2} ({3})", i.CategoryLabel, i.SeverityLabel, TimeText.Relative(i.Timestamp, r.ScannedAt), i.Timestamp.ToString(L.DateTimeFormat)) +
+                          (i.Occurrences > 1 ? L.T(" · repetiu {0} vezes", i.Occurrences) : "") + "*");
             sb.AppendLine();
             sb.AppendLine(i.Explanation);
             if (i.Recommendations.Count > 0)
             {
                 sb.AppendLine();
-                sb.AppendLine("**Como resolver:**");
+                sb.AppendLine(L.T("**Como resolver:**"));
                 int n = 1;
                 foreach (var rec in i.Recommendations) sb.AppendLine($"{n++}. {rec}");
             }
             sb.AppendLine();
-            sb.AppendLine("<details><summary>Detalhes técnicos</summary>");
+            sb.AppendLine(L.T("<details><summary>Detalhes técnicos</summary>"));
             sb.AppendLine();
             sb.AppendLine("```");
             sb.AppendLine(i.TechnicalText);
@@ -82,7 +83,7 @@ public sealed class DiagnosticService
         }
         if (r.Warnings.Count > 0)
         {
-            sb.AppendLine("## Avisos da análise");
+            sb.AppendLine(L.T("## Avisos da análise"));
             foreach (var w in r.Warnings) sb.AppendLine($"- {w}");
         }
         return sb.ToString();

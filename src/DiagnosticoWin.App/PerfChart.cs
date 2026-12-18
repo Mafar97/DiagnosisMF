@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -62,7 +63,7 @@ public sealed class PerfChart : FrameworkElement
 
         if (data == null || data.Count == 0)
         {
-            var t = new FormattedText("Ainda não há registros neste período. O app grava enquanto estiver aberto (ou na bandeja).",
+            var t = new FormattedText(L.T("Ainda não há registros neste período. O app grava enquanto estiver aberto (ou na bandeja)."),
                 CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 13, label, dpi);
             dc.DrawText(t, new Point(Left + 12, Top + plotH / 2 - 10));
             return;
@@ -77,7 +78,7 @@ public sealed class PerfChart : FrameworkElement
         for (int i = 0; i <= 5; i++)
         {
             var t = t0.AddSeconds(span * i / 5);
-            var txt = new FormattedText(span > 36 * 3600 ? t.ToString("dd/MM HH:mm") : t.ToString("HH:mm"), CultureInfo.CurrentCulture,
+            var txt = new FormattedText(span > 36 * 3600 ? t.ToString(L.ShortDateTimeFormat) : t.ToString("HH:mm"), CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight, Font, 11, label, dpi);
             double x = Math.Min(Math.Max(X(t) - txt.Width / 2, Left), w - Right - txt.Width);
             dc.DrawText(txt, new Point(x, h - Bottom + 5));
@@ -87,9 +88,9 @@ public sealed class PerfChart : FrameworkElement
         DrawSeries(dc, data, peak, X, Y, new Pen(new SolidColorBrush(Color.FromArgb(0x90, 0xF9, 0x73, 0x16)), 1.2));
         DrawSeries(dc, data, avg, X, Y, new Pen(new SolidColorBrush(Color.FromRgb(0x1E, 0x40, 0xAF)), 1.8));
 
-        var legend = new FormattedText("— média   ", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11,
+        var legend = new FormattedText(L.T("— média   "), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11,
             new SolidColorBrush(Color.FromRgb(0x1E, 0x40, 0xAF)), dpi);
-        var legend2 = new FormattedText("— pico", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11,
+        var legend2 = new FormattedText(L.T("— pico"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Font, 11,
             new SolidColorBrush(Color.FromRgb(0xF9, 0x73, 0x16)), dpi);
         dc.DrawText(legend, new Point(w - Right - legend.Width - legend2.Width - 4, Top));
         dc.DrawText(legend2, new Point(w - Right - legend2.Width - 4, Top));
@@ -125,11 +126,11 @@ public sealed class PerfChart : FrameworkElement
         var (avg, peak, unit, _) = Selector(Metric);
         string extra = Metric switch
         {
-            "CPU" when b.CpuPeakProcess != "" => $"\nPrograma no pico: {b.CpuPeakProcess} ({b.CpuPeakProcessPct:0}%)",
-            "RAM" when b.RamPeakProcess != "" => $"\nUsando {b.RamMaxGb:0.0} GB · maior programa: {b.RamPeakProcess} ({b.RamPeakProcessGb:0.0} GB)",
+            "CPU" when b.CpuPeakProcess != "" => "\n" + L.T("Programa no pico: {0} ({1:0}%)", b.CpuPeakProcess, b.CpuPeakProcessPct),
+            "RAM" when b.RamPeakProcess != "" => "\n" + L.T("Usando {0:0.0} GB · maior programa: {1} ({2:0.0} GB)", b.RamMaxGb, b.RamPeakProcess, b.RamPeakProcessGb),
             _ => ""
         };
-        tip.Content = $"{b.Start:dd/MM HH:mm}–{b.Start.AddMinutes(5):HH:mm}\n{Metric}: média {avg(b):0.#}{unit} · pico {peak(b):0.#}{unit}{extra}";
+        tip.Content = $"{b.Start.ToString(L.ShortDateTimeFormat)}–{b.Start.AddMinutes(5):HH:mm}\n" + L.T("{0}: média {1}{2} · pico {3}{2}", L.T(Metric), avg(b).ToString("0.#"), unit, peak(b).ToString("0.#")) + extra;
         tip.IsOpen = true;
     }
 

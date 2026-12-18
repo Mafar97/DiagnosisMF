@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -46,17 +47,17 @@ public static class Updater
     {
         using var resp = await Http.GetAsync($"https://api.github.com/repos/{Repo}/releases/latest");
         if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
-            return (null, "Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam).");
+            return (null, L.T("Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam)."));
         if ((int)resp.StatusCode == 403)
-            return (null, "O GitHub limitou as consultas por agora. Tente de novo em uma hora.");
+            return (null, L.T("O GitHub limitou as consultas por agora. Tente de novo em uma hora."));
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         var root = doc.RootElement;
         string tag = root.GetProperty("tag_name").GetString() ?? "";
         if (!TryParseVersion(tag, out var latest))
-            return (null, $"A release mais recente tem a tag \"{tag}\", que não é um número de versão (use algo como v0.6.0).");
+            return (null, L.T("A release mais recente tem a tag \"{0}\", que não é um número de versão (use algo como v0.6.0).", tag));
         if (latest <= Current)
-            return (null, $"Você já está na versão mais recente (instalada v{Current}, publicada {tag}).");
+            return (null, L.T("Você já está na versão mais recente (instalada v{0}, publicada {1}).", Current, tag));
 
         var assets = root.GetProperty("assets").EnumerateArray()
             .Select(a => (name: a.GetProperty("name").GetString() ?? "", url: a.GetProperty("browser_download_url").GetString() ?? ""))
@@ -68,10 +69,10 @@ public static class Updater
         if (string.IsNullOrEmpty(asset.url))
             asset = assets.FirstOrDefault(a => a.name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
         if (string.IsNullOrEmpty(asset.url))
-            return (null, $"A release {tag} existe, mas não tem o zip do app anexado.");
+            return (null, L.T("A release {0} existe, mas não tem o zip do app anexado.", tag));
 
         string notes = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
-        return (new UpdateInfo(latest, tag, asset.url, asset.name, notes), $"Nova versão {tag} encontrada.");
+        return (new UpdateInfo(latest, tag, asset.url, asset.name, notes), L.T("Nova versão {0} encontrada.", tag));
     }
 
     public static bool TryParseVersion(string tag, out Version v)
@@ -91,13 +92,13 @@ public static class Updater
     /// <summary>Baixa e instala. Depois disso o chamador deve fechar o app; o novo já foi aberto.</summary>
     public static async Task InstallAsync(UpdateInfo info, IProgress<string>? progress = null)
     {
-        string exePath = Environment.ProcessPath ?? throw new InvalidOperationException("Caminho do app desconhecido.");
+        string exePath = Environment.ProcessPath ?? throw new InvalidOperationException(L.T("Caminho do app desconhecido."));
         string dir = Path.GetDirectoryName(exePath)!;
         string work = Path.Combine(Path.GetTempPath(), "DiagnosisMF-update-" + info.Tag);
         if (Directory.Exists(work)) Directory.Delete(work, true);
         Directory.CreateDirectory(work);
 
-        progress?.Report($"Baixando {info.AssetName}...");
+        progress?.Report(L.T("Baixando {0}...", info.AssetName));
         string download = Path.Combine(work, info.AssetName);
         await using (var src = await Http.GetStreamAsync(info.DownloadUrl))
         await using (var dst = File.Create(download))
@@ -110,7 +111,7 @@ public static class Updater
             var outDir = Path.Combine(work, "x");
             ZipFile.ExtractToDirectory(download, outDir);
             newExe = Directory.EnumerateFiles(outDir, ExeName, SearchOption.AllDirectories).FirstOrDefault()
-                     ?? throw new InvalidOperationException($"o zip {info.AssetName} da release {info.Tag} não contém {ExeName} (é um pacote antigo?).");
+                     ?? throw new InvalidOperationException(L.T("o zip {0} da release {1} não contém {2} (é um pacote antigo?).", info.AssetName, info.Tag, ExeName));
             newCli = Directory.EnumerateFiles(outDir, CliName, SearchOption.AllDirectories).FirstOrDefault() ?? "";
         }
         else { newExe = download; newCli = ""; }

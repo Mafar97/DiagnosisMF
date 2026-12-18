@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.Linq;
 using System.Threading;
@@ -19,11 +20,12 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += (_, a) =>
         {
-            MessageBox.Show("Erro inesperado no Diagnosis MF:\n\n" + a.Exception.Message, "Diagnosis MF",
+            MessageBox.Show(L.T("Erro inesperado no Diagnosis MF:\n\n") + a.Exception.Message, "Diagnosis MF",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             a.Handled = true;
         };
 
+        L.Language = Settings.Load().Language;
         TakeOverPreviousInstance();
         Settings.MigrateRunKey();
 

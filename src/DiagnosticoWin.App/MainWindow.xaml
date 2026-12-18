@@ -35,10 +35,10 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <ComboBox Width="150" ItemsSource="{Binding Periods}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedPeriod}" VerticalContentAlignment="Center" Padding="8,6"/>
-                    <Button Style="{StaticResource PrimaryButton}" Content="🔄  Examinar agora" Click="Scan_Click" IsEnabled="{Binding NotBusy}"/>
-                    <Button Style="{StaticResource PrimaryButton}" Content="📄  Exportar relatório" Click="Export_Click" IsEnabled="{Binding NotBusy}"/>
-                    <Button Style="{StaticResource PrimaryButton}" Content="⬆  Atualizações" Click="CheckUpdates_Click" IsEnabled="{Binding NotUpdating}"
-                            ToolTip="Procurar versão nova do Diagnosis MF no GitHub"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{local:Tr '🔄  Examinar agora'}" Click="Scan_Click" IsEnabled="{Binding NotBusy}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{local:Tr '📄  Exportar relatório'}" Click="Export_Click" IsEnabled="{Binding NotBusy}"/>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{local:Tr '⬆  Atualizações'}" Click="CheckUpdates_Click" IsEnabled="{Binding NotUpdating}"
+                            ToolTip="{local:Tr 'Procurar versão nova do Diagnosis MF no GitHub'}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -47,8 +47,12 @@
         <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="24,8">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <CheckBox Content="Monitorar em tempo real e avisar" IsChecked="{Binding Monitor}" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                    <CheckBox Content="Iniciar com o Windows (na bandeja)" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                    <CheckBox Content="{local:Tr 'Monitorar em tempo real e avisar'}" IsChecked="{Binding Monitor}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                    <CheckBox Content="{local:Tr 'Iniciar com o Windows (na bandeja)'}" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                    <TextBlock Text="🌐" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox Width="150" ItemsSource="{Binding Languages}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Language}" Padding="6,3" Margin="0,0,18,0" VerticalAlignment="Center"
+                              ToolTip="{local:Tr 'Idioma (o app reinicia ao trocar)'}"/>
                     <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock Text="{Binding Status}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -56,7 +60,7 @@
         </Border>
 
         <TabControl x:Name="Tabs" BorderThickness="0" Background="{StaticResource PageBg}" Padding="0" Margin="0,6,0,0">
-          <TabItem Header="  Problemas  " FontSize="14">
+          <TabItem Header="{local:Tr 'Problemas'}" FontSize="14" Padding="16,4">
         <ScrollViewer VerticalScrollBarVisibility="Auto" FontSize="13">
             <StackPanel Margin="24,16,24,24">
 
@@ -65,7 +69,7 @@
                         Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolVis}}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Background="#16A34A" Foreground="White"
-                                Content="Atualizar agora" Click="InstallUpdate_Click" IsEnabled="{Binding NotUpdating}"/>
+                                Content="{local:Tr 'Atualizar agora'}" Click="InstallUpdate_Click" IsEnabled="{Binding NotUpdating}"/>
                         <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#14532D" Text="{Binding UpdateText}"/>
                     </DockPanel>
                 </Border>
@@ -75,9 +79,9 @@
                         Visibility="{Binding ShowAdminHint, Converter={StaticResource BoolVis}}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Background="#F59E0B" Foreground="White"
-                                Content="Reabrir como administrador" Click="Elevate_Click"/>
+                                Content="{local:Tr 'Reabrir como administrador'}" Click="Elevate_Click"/>
                         <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#78350F"
-                                   Text="Sem permissão de administrador o app lê os logs, mas não consegue abrir os arquivos de tela azul (minidumps) para descobrir qual driver causou o problema."/>
+                                   Text="{local:Tr 'Sem permissão de administrador o app lê os logs, mas não consegue abrir os arquivos de tela azul (minidumps) para descobrir qual driver causou o problema.'}"/>
                     </DockPanel>
                 </Border>
 
@@ -86,35 +90,35 @@
                     <Border Style="{StaticResource SummaryCard}">
                         <StackPanel>
                             <TextBlock Text="{Binding CountBsod}" FontSize="28" FontWeight="SemiBold" Foreground="#DC2626"/>
-                            <TextBlock Text="Telas azuis" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="{local:Tr 'Telas azuis'}" Foreground="{StaticResource Muted}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SummaryCard}">
                         <StackPanel>
                             <TextBlock Text="{Binding CountShutdown}" FontSize="28" FontWeight="SemiBold" Foreground="#EA580C"/>
-                            <TextBlock Text="Desligamentos inesperados" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="{local:Tr 'Desligamentos inesperados'}" Foreground="{StaticResource Muted}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SummaryCard}">
                         <StackPanel>
                             <TextBlock Text="{Binding CountApps}" FontSize="28" FontWeight="SemiBold" Foreground="#D97706"/>
-                            <TextBlock Text="Programas que travaram" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="{local:Tr 'Programas que travaram'}" Foreground="{StaticResource Muted}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SummaryCard}">
                         <StackPanel>
                             <TextBlock Text="{Binding CountDrivers}" FontSize="28" FontWeight="SemiBold" Foreground="#1E40AF"/>
-                            <TextBlock Text="Drivers e hardware" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="{local:Tr 'Drivers e hardware'}" Foreground="{StaticResource Muted}"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
 
                 <!-- Filtros -->
                 <DockPanel Margin="0,0,0,10">
-                    <CheckBox DockPanel.Dock="Right" Content="Mostrar também erros não classificados" IsChecked="{Binding ShowUnknown}" VerticalAlignment="Center"/>
-                    <ComboBox DockPanel.Dock="Left" Width="210" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" Padding="8,5" Margin="0,0,10,0"/>
+                    <CheckBox DockPanel.Dock="Right" Content="{local:Tr 'Mostrar também erros não classificados'}" IsChecked="{Binding ShowUnknown}" VerticalAlignment="Center"/>
+                    <ComboBox DockPanel.Dock="Left" Width="210" ItemsSource="{Binding Filters}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding SelectedFilter}" Padding="8,5" Margin="0,0,10,0"/>
                     <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="8,5" Margin="0,0,16,0"
-                             ToolTip="Buscar por programa, driver ou código"/>
+                             ToolTip="{local:Tr 'Buscar por programa, driver ou código'}"/>
                 </DockPanel>
 
                 <!-- Estado vazio / carregando -->
@@ -149,7 +153,7 @@
                                         <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Foreground="#1F2937" LineHeight="19"/>
                                         <TextBlock Text="{Binding CulpritText}" Foreground="#3730A3" FontWeight="SemiBold" Margin="0,6,0,0"
                                                    Visibility="{Binding HasCulprit, Converter={StaticResource BoolVis}}"/>
-                                        <Expander Header="Como resolver" Margin="0,8,0,0" IsExpanded="True" FontWeight="SemiBold"
+                                        <Expander Header="{local:Tr 'Como resolver'}" Margin="0,8,0,0" IsExpanded="True" FontWeight="SemiBold"
                                                   Visibility="{Binding HasSteps, Converter={StaticResource BoolVis}}">
                                             <ItemsControl ItemsSource="{Binding Steps}" Margin="20,6,0,0" FontWeight="Normal">
                                                 <ItemsControl.ItemTemplate>
@@ -159,11 +163,11 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                         </Expander>
-                                        <Expander Header="Detalhes técnicos" Margin="0,4,0,0" Foreground="{StaticResource Muted}">
+                                        <Expander Header="{local:Tr 'Detalhes técnicos'}" Margin="0,4,0,0" Foreground="{StaticResource Muted}">
                                             <StackPanel Margin="20,6,0,0">
                                                 <TextBox Text="{Binding Technical, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                          FontFamily="Consolas" FontSize="12" BorderThickness="0" Background="#F8FAFC" Padding="8"/>
-                                                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Content="Copiar detalhes"
+                                                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Content="{local:Tr 'Copiar detalhes'}"
                                                         Click="CopyDetails_Click" Tag="{Binding}" Margin="0,4,0,0"/>
                                             </StackPanel>
                                         </Expander>
@@ -177,46 +181,46 @@
         </ScrollViewer>
           </TabItem>
 
-          <TabItem Header="  Desempenho  " FontSize="14" DataContext="{Binding Perf}">
+          <TabItem Header="{local:Tr 'Desempenho'}" FontSize="14" Padding="16,4" DataContext="{Binding Perf}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" FontSize="13">
               <StackPanel Margin="24,16,24,24">
-                <TextBlock Text="Agora" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Text="{local:Tr 'Agora'}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <UniformGrid Columns="6" Margin="0,0,-12,8">
                     <Border Style="{StaticResource SummaryCard}"><StackPanel>
                         <TextBlock Text="{Binding CpuNow}" FontSize="24" FontWeight="SemiBold" Foreground="#1E40AF"/>
-                        <TextBlock Text="Processador (CPU)" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{local:Tr 'Processador (CPU)'}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource SummaryCard}"><StackPanel>
                         <TextBlock Text="{Binding RamNow}" FontSize="24" FontWeight="SemiBold" Foreground="#7C3AED" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="Memória RAM" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{local:Tr 'Memória RAM'}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource SummaryCard}"><StackPanel>
                         <TextBlock Text="{Binding GpuNow}" FontSize="24" FontWeight="SemiBold" Foreground="#DC2626"/>
-                        <TextBlock Text="Placa de vídeo (GPU)" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{local:Tr 'Placa de vídeo (GPU)'}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource SummaryCard}"><StackPanel>
                         <TextBlock Text="{Binding VramNow}" FontSize="24" FontWeight="SemiBold" Foreground="#EA580C"/>
-                        <TextBlock Text="Memória de vídeo" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{local:Tr 'Memória de vídeo'}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource SummaryCard}"><StackPanel>
                         <TextBlock Text="{Binding DiskNow}" FontSize="24" FontWeight="SemiBold" Foreground="#0D9488"/>
-                        <TextBlock Text="Disco (tempo ativo)" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{local:Tr 'Disco (tempo ativo)'}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource SummaryCard}"><StackPanel>
                         <TextBlock Text="{Binding NetNow}" FontSize="15" FontWeight="SemiBold" Foreground="#16A34A" Margin="0,6,0,6" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="Rede" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{local:Tr 'Rede'}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
                 </UniformGrid>
                 <TextBlock Text="{Binding TopNow}" Foreground="#1F2937" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding LiveStatus}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,18"/>
 
                 <DockPanel Margin="0,0,0,8">
-                    <TextBlock Text="Histórico" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Abrir pasta dos registros (CSV)" Click="OpenPerfFolder_Click"/>
+                    <TextBlock Text="{local:Tr 'Histórico'}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{local:Tr 'Abrir pasta dos registros (CSV)'}" Click="OpenPerfFolder_Click"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <ComboBox Width="170" ItemsSource="{Binding Metrics}" SelectedItem="{Binding Metric}" Padding="8,5" Margin="0,0,8,0"/>
-                        <ComboBox Width="160" ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" Padding="8,5"/>
+                        <ComboBox Width="170" ItemsSource="{Binding Metrics}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Metric}" Padding="8,5" Margin="0,0,8,0"/>
+                        <ComboBox Width="160" ItemsSource="{Binding Periods}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Period}" Padding="8,5"/>
                     </StackPanel>
                 </DockPanel>
                 <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="8" Height="260">
                     <local:PerfChart Buckets="{Binding Buckets}" Metric="{Binding Metric}"/>
                 </Border>
 
-                <TextBlock Text="Picos do período" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <TextBlock Text="{local:Tr 'Picos do período'}" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,8"/>
                 <Border Background="White" CornerRadius="10" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="14,8">
                     <ItemsControl ItemsSource="{Binding Peaks}">
                         <ItemsControl.ItemTemplate>
@@ -238,23 +242,23 @@
                     </ItemsControl>
                 </Border>
 
-                <TextBlock Text="Registros a cada 5 minutos (média / pico)" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                <TextBlock Text="{local:Tr 'Registros a cada 5 minutos (média / pico)'}" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,8"/>
                 <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#EEF0F4" Background="White" BorderBrush="{StaticResource Border}"
                           RowHeight="24" MaxHeight="420" CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="90"/>
+                        <DataGridTextColumn Header="{local:Tr 'Hora'}" Binding="{Binding Time}" Width="90"/>
                         <DataGridTextColumn Header="CPU" Binding="{Binding Cpu}" Width="90"/>
-                        <DataGridTextColumn Header="RAM (pico)" Binding="{Binding Ram}" Width="120"/>
+                        <DataGridTextColumn Header="{local:Tr 'RAM (pico)'}" Binding="{Binding Ram}" Width="120"/>
                         <DataGridTextColumn Header="GPU" Binding="{Binding Gpu}" Width="90"/>
-                        <DataGridTextColumn Header="Mem. vídeo" Binding="{Binding Vram}" Width="85"/>
-                        <DataGridTextColumn Header="Disco" Binding="{Binding Disk}" Width="80"/>
-                        <DataGridTextColumn Header="Rede MB/s" Binding="{Binding Net}" Width="100"/>
-                        <DataGridTextColumn Header="Programa no pico de CPU" Binding="{Binding Process}" Width="*"/>
+                        <DataGridTextColumn Header="{local:Tr 'Mem. vídeo'}" Binding="{Binding Vram}" Width="85"/>
+                        <DataGridTextColumn Header="{local:Tr 'Disco'}" Binding="{Binding Disk}" Width="80"/>
+                        <DataGridTextColumn Header="{local:Tr 'Rede MB/s'}" Binding="{Binding Net}" Width="100"/>
+                        <DataGridTextColumn Header="{local:Tr 'Programa no pico de CPU'}" Binding="{Binding Process}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
                 <TextBlock Foreground="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
-                           Text="Só grava enquanto o Diagnosis MF está aberto ou na bandeja. Marque 'Iniciar com o Windows' para ter o histórico completo. Temperaturas não são medidas: o Windows não as fornece sem drivers especiais."/>
+                           Text="{local:Tr 'Só grava enquanto o Diagnosis MF está aberto ou na bandeja. Marque \'Iniciar com o Windows\' para ter o histórico completo. Temperaturas não são medidas: o Windows não as fornece sem drivers especiais.'}"/>
               </StackPanel>
             </ScrollViewer>
           </TabItem>

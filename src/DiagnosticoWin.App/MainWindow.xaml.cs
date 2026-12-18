@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -42,6 +43,7 @@ public partial class MainWindow : Window
         vm.PeriodChanged += () => { settings.PeriodDays = vm.SelectedPeriod.Days; settings.Save(); _ = ScanAsync(); };
         vm.ShowUnknownChanged += () => { settings.ShowUnknown = vm.ShowUnknown; settings.Save(); _ = ScanAsync(); };
         vm.MonitorChanged += SetMonitoring;
+        vm.LanguageChanged += ChangeLanguage;
 
         tray = new Forms.NotifyIcon
         {
@@ -50,14 +52,14 @@ public partial class MainWindow : Window
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip()
         };
-        tray.ContextMenuStrip.Items.Add("Abrir", null, (_, _) => ShowFromTray());
-        tray.ContextMenuStrip.Items.Add("Examinar agora", null, (_, _) => { ShowFromTray(); _ = ScanAsync(); });
-        tray.ContextMenuStrip.Items.Add("Criar atalho na Área de Trabalho", null, (_, _) =>
+        tray.ContextMenuStrip.Items.Add(L.T("Abrir"), null, (_, _) => ShowFromTray());
+        tray.ContextMenuStrip.Items.Add(L.T("Examinar agora"), null, (_, _) => { ShowFromTray(); _ = ScanAsync(); });
+        tray.ContextMenuStrip.Items.Add(L.T("Criar atalho na Área de Trabalho"), null, (_, _) =>
         {
-            try { Shortcuts.CreateDesktop(); Notify("Diagnosis MF", "Atalho criado na Área de Trabalho.", Forms.ToolTipIcon.Info); }
-            catch (Exception ex) { Notify("Diagnosis MF", "Não foi possível criar o atalho: " + ex.Message, Forms.ToolTipIcon.Warning); }
+            try { Shortcuts.CreateDesktop(); Notify("Diagnosis MF", L.T("Atalho criado na Área de Trabalho."), Forms.ToolTipIcon.Info); }
+            catch (Exception ex) { Notify("Diagnosis MF", L.T("Não foi possível criar o atalho: ") + ex.Message, Forms.ToolTipIcon.Warning); }
         });
-        tray.ContextMenuStrip.Items.Add("Sair", null, (_, _) => ExitApp());
+        tray.ContextMenuStrip.Items.Add(L.T("Sair"), null, (_, _) => ExitApp());
         tray.DoubleClick += (_, _) => ShowFromTray();
         tray.BalloonTipClicked += (_, _) => ShowFromTray();
 
@@ -92,23 +94,23 @@ public partial class MainWindow : Window
     {
         if (vm.Busy) return;
         vm.Busy = true;
-        vm.Status = "Examinando...";
+        vm.Status = L.T("Examinando...");
         try
         {
             var period = TimeSpan.FromDays(vm.SelectedPeriod.Days);
             bool unknown = vm.ShowUnknown;
             last = await Task.Run(() => service.Scan(period, unknown));
             vm.SetIncidents(last.Incidents);
-            vm.Subtitle = $"Último exame: {last.ScannedAt:dd/MM/yyyy HH:mm} · {vm.SelectedPeriod.Label.ToLowerInvariant()}";
-            vm.Status = $"{last.EventsRead} eventos e {last.DumpsRead} arquivos de dump analisados." +
+            vm.Subtitle = L.T("Último exame: {0} · {1}", last.ScannedAt.ToString(L.DateTimeFormat), vm.SelectedPeriod.Label);
+            vm.Status = L.T("{0} eventos e {1} arquivos de dump analisados.", last.EventsRead, last.DumpsRead) +
                         (last.IgnoredSummary != null ? "  " + last.IgnoredSummary : "") +
-                        (last.Warnings.Count > 0 ? "  Aviso: " + string.Join(" ", last.Warnings.Take(2)) : "");
+                        (last.Warnings.Count > 0 ? L.T("  Aviso: ") + string.Join(" ", last.Warnings.Take(2)) : "");
 
             if (notifyNewSinceLastRun && settings.LastSeen > DateTime.MinValue)
             {
                 var news = last.Incidents.Where(i => i.Timestamp > settings.LastSeen && i.Severity >= Severity.Alta).ToList();
                 if (news.Count > 0)
-                    Notify(news.Count == 1 ? news[0].CategoryLabel : $"{news.Count} problemas graves desde a última vez",
+                    Notify(news.Count == 1 ? news[0].CategoryLabel : L.T("{0} problemas graves desde a última vez", news.Count),
                            news[0].Title, Forms.ToolTipIcon.Warning);
             }
             settings.LastSeen = DateTime.Now;
@@ -116,7 +118,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            vm.Status = "Erro ao examinar: " + ex.Message;
+            vm.Status = L.T("Erro ao examinar: ") + ex.Message;
         }
         finally { vm.Busy = false; }
     }
@@ -134,7 +136,7 @@ public partial class MainWindow : Window
             monitor.EventArrived += OnLiveEvent;
             monitor.Start();
         }
-        catch (Exception ex) { vm.Status = "Não foi possível monitorar em tempo real: " + ex.Message; }
+        catch (Exception ex) { vm.Status = L.T("Não foi possível monitorar em tempo real: ") + ex.Message; }
     }
 
     void OnLiveEvent(RawEvent e)
@@ -181,7 +183,7 @@ public partial class MainWindow : Window
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
             FileName = $"diagnostico-windows-{DateTime.Now:yyyy-MM-dd-HHmm}.md",
-            Filter = "Relatório (*.md)|*.md|Texto (*.txt)|*.txt"
+            Filter = L.T("Relatório (*.md)|*.md|Texto (*.txt)|*.txt")
         };
         if (dlg.ShowDialog(this) != true) return;
         var report = new ScanResult
@@ -190,7 +192,7 @@ public partial class MainWindow : Window
             Warnings = last.Warnings, Ignored = last.Ignored, ShowsAll = last.ShowsAll, EventsRead = last.EventsRead, DumpsRead = last.DumpsRead, ScannedAt = last.ScannedAt
         };
         File.WriteAllText(dlg.FileName, DiagnosticService.ToMarkdown(report, vm.SelectedPeriod.Label.ToLowerInvariant()));
-        vm.Status = "Relatório salvo em " + dlg.FileName;
+        vm.Status = L.T("Relatório salvo em ") + dlg.FileName;
     }
 
     void CopyDetails_Click(object sender, RoutedEventArgs e)
@@ -198,7 +200,7 @@ public partial class MainWindow : Window
         if ((sender as Button)?.Tag is IncidentItem item)
         {
             Clipboard.SetText(item.Title + Environment.NewLine + item.Technical);
-            vm.Status = "Detalhes copiados.";
+            vm.Status = L.T("Detalhes copiados.");
         }
     }
 
@@ -225,7 +227,7 @@ public partial class MainWindow : Window
             sampler.Sampled += OnPerfSample;
             sampler.Start();
         }
-        catch (Exception ex) { vm.Perf.LiveStatus = "Não foi possível ler os contadores de desempenho: " + ex.Message; }
+        catch (Exception ex) { vm.Perf.LiveStatus = L.T("Não foi possível ler os contadores de desempenho: ") + ex.Message; }
     }
 
     void OnPerfSample(PerfSample s)
@@ -278,33 +280,33 @@ public partial class MainWindow : Window
         vm.Updating = true;
         try
         {
-            if (!silent) vm.Status = "Procurando atualizações...";
+            if (!silent) vm.Status = L.T("Procurando atualizações...");
             var (info, message) = await Updater.CheckAsync();
             pendingUpdate = info;
             settings.LastUpdateCheck = DateTime.Now;
             settings.Save();
             if (pendingUpdate != null)
             {
-                vm.UpdateText = $"Nova versão do Diagnosis MF disponível: {pendingUpdate.Tag} (você está na v{Updater.Current}).";
+                vm.UpdateText = L.T("Nova versão do Diagnosis MF disponível: {0} (você está na v{1}).", pendingUpdate.Tag, Updater.Current);
                 vm.UpdateAvailable = true;
                 if (silent && !IsVisible)
-                    Notify("Diagnosis MF", $"Versão {pendingUpdate.Tag} disponível. Abra o app para atualizar.", Forms.ToolTipIcon.Info);
+                    Notify("Diagnosis MF", L.T("Versão {0} disponível. Abra o app para atualizar.", pendingUpdate.Tag), Forms.ToolTipIcon.Info);
                 if (!silent) vm.Status = message;
             }
             else if (!silent)
             {
                 vm.UpdateAvailable = false;
                 vm.Status = message;
-                MessageBox.Show(this, message, "Diagnosis MF: atualizações", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, message, L.T("Diagnosis MF: atualizações"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
         catch (Exception ex)
         {
             if (!silent)
             {
-                vm.Status = "Não foi possível procurar atualizações: " + ex.Message;
-                MessageBox.Show(this, "Não foi possível procurar atualizações (sem internet ou GitHub fora do ar):\n\n" + ex.Message,
-                    "Diagnosis MF: atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
+                vm.Status = L.T("Não foi possível procurar atualizações: ") + ex.Message;
+                MessageBox.Show(this, L.T("Não foi possível procurar atualizações (sem internet ou GitHub fora do ar):\n\n") + ex.Message,
+                    L.T("Diagnosis MF: atualizações"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         finally { vm.Updating = false; }
@@ -323,12 +325,12 @@ public partial class MainWindow : Window
         }
         catch (UnauthorizedAccessException)
         {
-            vm.Status = "Sem permissão para trocar o arquivo nesta pasta. Mova o app para uma pasta sua (ex.: Documentos) ou abra como administrador e tente de novo.";
+            vm.Status = L.T("Sem permissão para trocar o arquivo nesta pasta. Mova o app para uma pasta sua (ex.: Documentos) ou abra como administrador e tente de novo.");
         }
         catch (Exception ex)
         {
-            vm.Status = "A atualização falhou: " + ex.Message;
-            MessageBox.Show(this, "A atualização falhou: " + ex.Message, "Diagnosis MF: atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
+            vm.Status = L.T("A atualização falhou: ") + ex.Message;
+            MessageBox.Show(this, L.T("A atualização falhou: ") + ex.Message, L.T("Diagnosis MF: atualizações"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally { vm.Updating = false; }
     }
@@ -350,7 +352,7 @@ public partial class MainWindow : Window
         {
             e.Cancel = true;
             Hide();
-            Notify("Diagnosis MF", "Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair.", Forms.ToolTipIcon.Info);
+            Notify("Diagnosis MF", L.T("Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair."), Forms.ToolTipIcon.Info);
             return;
         }
         base.OnClosing(e);
@@ -364,6 +366,16 @@ public partial class MainWindow : Window
         tray.Dispose();
         base.OnClosed(e);
         Application.Current.Shutdown();
+    }
+
+    void ChangeLanguage(string code)
+    {
+        settings.Language = code;
+        settings.Save();
+        FlushPerformance();
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false }); }
+        catch (Exception ex) { vm.Status = L.T("Não foi possível reiniciar: ") + ex.Message; return; }
+        ExitApp();
     }
 
     public void ExitApp()

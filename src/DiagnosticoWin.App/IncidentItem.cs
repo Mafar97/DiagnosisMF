@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,14 +16,14 @@ public sealed class IncidentItem
 
     public string Title => Model.Title;
     public string Explanation => Model.Explanation;
-    public string Header => $"{Icon}  {Model.CategoryLabel}  ·  {TimeText.Relative(Model.Timestamp, DateTime.Now)}  ·  {Model.Timestamp:dd/MM/yyyy HH:mm}";
-    public string? OccurrencesText => Model.Occurrences > 1 ? $"repetiu {Model.Occurrences}×" : null;
+    public string Header => $"{Icon}  {Model.CategoryLabel}  ·  {TimeText.Relative(Model.Timestamp, DateTime.Now)}  ·  {Model.Timestamp.ToString(L.DateTimeFormat)}";
+    public string? OccurrencesText => Model.Occurrences > 1 ? L.T("repetiu {0}×", Model.Occurrences) : null;
     public bool HasOccurrences => Model.Occurrences > 1;
     public IEnumerable<string> Steps => Model.Recommendations.Select((r, i) => $"{i + 1}.  {r}");
     public bool HasSteps => Model.Recommendations.Count > 0;
-    public string Technical => $"Fonte: {Model.Source}" + Environment.NewLine + Model.TechnicalText;
+    public string Technical => L.T("Fonte: {0}", Model.Source) + Environment.NewLine + Model.TechnicalText;
     public string? CulpritText => Model.Culprit == null ? null :
-        $"Suspeito: {Model.Culprit}" + (Model.Confidence != null ? $"  (confiança {Model.Confidence})" : "");
+        L.T("Suspeito: {0}", Model.Culprit) + (Model.Confidence != null ? L.T("  (confiança {0})", Model.Confidence) : "");
     public bool HasCulprit => Model.Culprit != null;
 
     public string Icon => Model.Category switch
@@ -51,10 +52,10 @@ public sealed class IncidentItem
 
     public string SeverityText => Model.Severity switch
     {
-        Severity.Critica => "Grave",
-        Severity.Alta => "Alta",
-        Severity.Media => "Média",
-        _ => "Baixa"
+        Severity.Critica => L.T("Grave"),
+        Severity.Alta => L.T("Alta"),
+        Severity.Media => L.T("Média"),
+        _ => L.T("Baixa")
     };
 
     static SolidColorBrush B(string hex)

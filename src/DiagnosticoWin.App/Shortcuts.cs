@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System;
 using System.IO;
 
@@ -39,7 +40,7 @@ public static class Shortcuts
 
     static void Create(string lnk, string exe)
     {
-        var shellType = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell indisponível");
+        var shellType = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException(L.T("WScript.Shell indisponível"));
         dynamic shell = Activator.CreateInstance(shellType)!;
         try
         {
@@ -48,7 +49,7 @@ public static class Shortcuts
             sc.TargetPath = exe;
             sc.WorkingDirectory = Path.GetDirectoryName(exe);
             sc.IconLocation = exe + ",0";
-            sc.Description = "Diagnosis MF: telas azuis, travamentos e drivers explicados em português";
+            sc.Description = L.T("Diagnosis MF: telas azuis, travamentos e drivers explicados em português");
             sc.Save();
         }
         finally { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell); }

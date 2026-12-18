@@ -1,3 +1,4 @@
+using DiagnosticoWin.Core.Localization;
 using System.Buffers.Binary;
 using System.Text;
 using DiagnosticoWin.Core.Models;
@@ -38,7 +39,7 @@ public static class KernelDumpReader
     public static DumpAnalysis Parse(byte[] d, string path, DateTime fileTime, KnowledgeBase? kb = null)
     {
         if (d.Length < 0x1000)
-            return new DumpAnalysis { FilePath = path, FileTime = fileTime, Error = "Arquivo pequeno demais para ser um dump." };
+            return new DumpAnalysis { FilePath = path, FileTime = fileTime, Error = L.T("Arquivo pequeno demais para ser um dump.") };
 
         string sig = Encoding.ASCII.GetString(d, 0, 8);
         if (sig == "PAGEDU64")
@@ -48,12 +49,12 @@ public static class KernelDumpReader
             // 32 bits: só o código e os parâmetros.
             var p = new ulong[4];
             for (int i = 0; i < 4; i++) p[i] = U32(d, 0x24 + i * 4);
-            return new DumpAnalysis { FilePath = path, FileTime = fileTime, Is64Bit = false, BugCheckCode = U32(d, 0x20), Parameters = p, DumpKind = "32 bits" };
+            return new DumpAnalysis { FilePath = path, FileTime = fileTime, Is64Bit = false, BugCheckCode = U32(d, 0x20), Parameters = p, DumpKind = L.T("32 bits") };
         }
         if (sig.StartsWith("MDMP"))
-            return new DumpAnalysis { FilePath = path, FileTime = fileTime, Error = "Dump de programa (modo usuário), não de tela azul." };
+            return new DumpAnalysis { FilePath = path, FileTime = fileTime, Error = L.T("Dump de programa (modo usuário), não de tela azul.") };
 
-        return new DumpAnalysis { FilePath = path, FileTime = fileTime, Error = "Formato de dump não reconhecido." };
+        return new DumpAnalysis { FilePath = path, FileTime = fileTime, Error = L.T("Formato de dump não reconhecido.") };
     }
 
     static DumpAnalysis Parse64(byte[] d, string path, DateTime fileTime, KnowledgeBase? kb)
@@ -70,7 +71,7 @@ public static class KernelDumpReader
             Is64Bit = true,
             BugCheckCode = code,
             Parameters = p,
-            DumpKind = dumpType switch { 1 => "completo", 2 => "kernel", 4 => "minidump (triagem)", 5 => "bitmap", _ => $"tipo {dumpType}" }
+            DumpKind = dumpType switch { 1 => L.T("completo"), 2 => "kernel", 4 => L.T("minidump (triagem)"), 5 => "bitmap", _ => L.T("tipo {0}", dumpType) }
         };
 
         if (dumpType != DumpTypeTriage || d.Length < Header64Size + 0x80)
@@ -92,7 +93,7 @@ public static class KernelDumpReader
         }
         catch (Exception ex)
         {
-            a.Error = "Não foi possível ler a lista de drivers: " + ex.Message;
+            a.Error = L.T("Não foi possível ler a lista de drivers: {0}", ex.Message);
         }
         return a;
     }
@@ -154,25 +155,25 @@ public static class KernelDumpReader
         if (a.BugCheckCode is 0x116 or 0x117 or 0x119 or 0x141 or 0x10E or 0x193 or 0x1B0 or 0x1B8)
         {
             var gpu = a.Drivers.FirstOrDefault(x => kb.FindModule(x.Name)?.Kind == "video" && !kb.IsCoreModule(x.Name));
-            if (gpu != null) { a.SuspectDriver = gpu.Name; a.SuspectReason = "o código da tela azul é de falha do driver de vídeo"; return; }
+            if (gpu != null) { a.SuspectDriver = gpu.Name; a.SuspectReason = L.T("o código da tela azul é de falha do driver de vídeo"); return; }
         }
 
         var evidence = new List<(LoadedDriver drv, string why)>();
         for (int i = 0; i < 4; i++)
-            if (Find(a.Parameters[i]) is { } m) evidence.Add((m, $"o parâmetro {i + 1} da tela azul aponta para dentro dele"));
+            if (Find(a.Parameters[i]) is { } m) evidence.Add((m, L.T("o parâmetro {0} da tela azul aponta para dentro dele", i + 1)));
 
         if (exceptionOffset != 0 && exceptionOffset + 0x18 <= d.Length && Find(U64(d, (int)exceptionOffset + 0x10)) is { } ex)
-            evidence.Add((ex, "o endereço da exceção está dentro dele"));
+            evidence.Add((ex, L.T("o endereço da exceção está dentro dele")));
 
         if (contextOffset != 0 && contextOffset + 0x100 <= d.Length && Find(U64(d, (int)contextOffset + 0xF8)) is { } rip)
-            evidence.Add((rip, "a instrução que falhou estava nele"));
+            evidence.Add((rip, L.T("a instrução que falhou estava nele")));
 
         if (callStackOffset != 0 && sizeOfCallStack > 0)
         {
             long end = Math.Min((long)callStackOffset + sizeOfCallStack, d.Length);
             for (long o = callStackOffset; o + 8 <= end; o += 8)
                 if (Find(U64(d, (int)o)) is { } s)
-                    evidence.Add((s, "ele aparece na pilha de chamadas no momento da falha"));
+                    evidence.Add((s, L.T("ele aparece na pilha de chamadas no momento da falha")));
         }
 
         // Prioridade: drivers de terceiros (não fazem parte do núcleo do Windows) primeiro.
@@ -180,7 +181,7 @@ public static class KernelDumpReader
         if (third.drv != null) { a.SuspectDriver = third.drv.Name; a.SuspectReason = third.why; return; }
 
         var core = evidence.FirstOrDefault(e => !kb.IsKernelItself(e.drv.Name));
-        if (core.drv != null) { a.SuspectDriver = core.drv.Name; a.SuspectReason = core.why + " (componente do Windows; o causador real pode ser outro driver)"; }
+        if (core.drv != null) { a.SuspectDriver = core.drv.Name; a.SuspectReason = core.why + L.T(" (componente do Windows; o causador real pode ser outro driver)"); }
     }
 
     static uint U32(byte[] d, int o) => BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(o, 4));
