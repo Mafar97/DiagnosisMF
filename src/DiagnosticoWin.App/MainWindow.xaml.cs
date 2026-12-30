@@ -101,6 +101,7 @@ public partial class MainWindow : Window
             bool unknown = vm.ShowUnknown;
             last = await Task.Run(() => service.Scan(period, unknown));
             vm.SetIncidents(last.Incidents);
+            MFHubFicha.Publicar(vm.All, last.ScannedAt, Updater.Current.ToString());
             vm.Subtitle = L.T("Último exame: {0} · {1}", last.ScannedAt.ToString(L.DateTimeFormat), vm.SelectedPeriod.Label);
             vm.Status = L.T("{0} eventos e {1} arquivos de dump analisados.", last.EventsRead, last.DumpsRead) +
                         (last.IgnoredSummary != null ? "  " + last.IgnoredSummary : "") +
@@ -149,7 +150,10 @@ public partial class MainWindow : Window
             if (inc.Category is IncidentCategory.TelaAzul or IncidentCategory.DesligamentoInesperado)
                 ScheduleRescan();
             else
+            {
                 vm.AddLive(inc);
+                MFHubFicha.Publicar(vm.All, DateTime.Now, Updater.Current.ToString());
+            }
 
             if (inc.Severity >= Severity.Media)
                 Notify(inc.CategoryLabel, inc.Title, inc.Severity >= Severity.Alta ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info);

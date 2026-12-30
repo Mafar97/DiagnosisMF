@@ -37,6 +37,12 @@ O app vem em **português (Brasil)** por padrão e também fala **English, Espa�
 
 As traduções ficam em `src/DiagnosticoWin.Core/lang/*.json`, no formato `"texto em português": "tradução"`. Texto sem tradução aparece em português.
 
+## MFHub
+
+Se você usa a barra MFHub (0.3.0 ou mais nova), o app deixa em `%LocalAppData%\MFHub\apps\diagnosismf.json` os 3 últimos
+problemas (título, tipo, gravidade, hora e repetições), sem os inofensivos. O arquivo é refeito a cada exame e a cada
+problema detectado ao vivo. Sem o MFHub, nada muda no app.
+
 ## Atualização automática
 
 O botão **⬆ Atualizações** (e uma verificação automática a cada 12 horas) consulta a release mais
