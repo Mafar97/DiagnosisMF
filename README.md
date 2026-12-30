@@ -50,11 +50,9 @@ recente deste repositório no GitHub. Se a versão for maior que a instalada, ap
 **Atualizar agora**: o app baixa o zip, troca o `DiagnosisMF.exe` (e o `diagnosismf-cli.exe`) na
 mesma pasta e reabre sozinho.
 
-Para publicar uma versão nova:
-1. Aumente `<Version>` em `src/DiagnosticoWin.App/DiagnosticoWin.App.csproj`.
-2. Gere o zip com `DiagnosisMF.exe` e `diagnosismf-cli.exe` (comando de publish no fim deste README).
-3. No GitHub: **Releases → Draft a new release**, tag `vX.Y.Z` (igual à `<Version>`), anexe o zip
-   com "DiagnosisMF" no nome (ex.: `DiagnosisMF-v0.5.0.zip`) e publique.
+Para publicar uma versão nova, aumente `<Version>` em `src/DiagnosticoWin.App/DiagnosticoWin.App.csproj`
+e faça o merge na `main`. O GitHub Actions (`.github/workflows/release.yml`) testa, compila e publica a
+release `vX.Y.Z` com o zip. Se a versão não mudou, nada é publicado.
 
 ## O que é analisado
 
