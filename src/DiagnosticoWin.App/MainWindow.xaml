@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:DiagnosticoWin.App"
-        Title="Diagnosis MF" Height="820" Width="1080" MinWidth="760" MinHeight="520"
+        Title="Diagnosis MFR" Height="820" Width="1080" MinWidth="760" MinHeight="520"
         Background="{StaticResource PageBg}" FontFamily="Segoe UI" FontSize="13"
         Icon="app.ico" WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -28,7 +28,7 @@
                 <StackPanel Orientation="Horizontal">
                     <Image Source="logo.png" Width="48" Height="48" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Diagnosis MF" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="Diagnosis MFR" Foreground="White" FontSize="22" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding Subtitle}" Foreground="#C7D2FE" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
@@ -38,7 +38,7 @@
                     <Button Style="{StaticResource PrimaryButton}" Content="{local:Tr '🔄  Examinar agora'}" Click="Scan_Click" IsEnabled="{Binding NotBusy}"/>
                     <Button Style="{StaticResource PrimaryButton}" Content="{local:Tr '📄  Exportar relatório'}" Click="Export_Click" IsEnabled="{Binding NotBusy}"/>
                     <Button Style="{StaticResource PrimaryButton}" Content="{local:Tr '⬆  Atualizações'}" Click="CheckUpdates_Click" IsEnabled="{Binding NotUpdating}"
-                            ToolTip="{local:Tr 'Procurar versão nova do Diagnosis MF no GitHub'}"/>
+                            ToolTip="{local:Tr 'Procurar versão nova do Diagnosis MFR no GitHub'}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -258,7 +258,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
                 <TextBlock Foreground="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
-                           Text="{local:Tr 'Só grava enquanto o Diagnosis MF está aberto ou na bandeja. Marque \'Iniciar com o Windows\' para ter o histórico completo. Temperaturas não são medidas: o Windows não as fornece sem drivers especiais.'}"/>
+                           Text="{local:Tr 'Só grava enquanto o Diagnosis MFR está aberto ou na bandeja. Marque \'Iniciar com o Windows\' para ter o histórico completo. Temperaturas não são medidas: o Windows não as fornece sem drivers especiais.'}"/>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
