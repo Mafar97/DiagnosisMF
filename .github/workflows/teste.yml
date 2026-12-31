@@ -1,0 +1,32 @@
+name: Teste
+
+# Em cada pull request: testes, compilação e a conferência, no Windows, de que só uma cópia do app fica aberta.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Testes
+        run: dotnet test tests/DiagnosticoWin.Tests -c Release
+      - name: Compilar
+        run: dotnet publish src/DiagnosticoWin.App -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -o out
+      - name: Baixar a 0.9.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.9.0 --pattern '*.zip' --output antiga.zip
+          Expand-Archive antiga.zip antiga
+      - name: Uma cópia só
+        shell: pwsh
+        run: ./tests/windows/instancia-unica.ps1 -Exe (Resolve-Path out/DiagnosisMF.exe) -ExeAntigo (Resolve-Path antiga/DiagnosisMF.exe)

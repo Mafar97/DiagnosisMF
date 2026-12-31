@@ -271,6 +271,7 @@
  "A atualização falhou: ": "更新失败：",
  "Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair.": "仍在托盘中监控。右键单击图标即可退出。",
  "Não foi possível reiniciar: ": "无法重启：",
+ "O Diagnosis MFR já está aberto como administrador. Feche-o pelo ícone da bandeja (botão direito, Sair) e abra de novo.": "Diagnosis MFR 已以管理员身份打开。请右键单击托盘图标退出，然后重新打开。",
  "Erro inesperado no Diagnosis MFR:\n\n": "Diagnosis MFR 发生意外错误：\n\n",
  "Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam).": "GitHub Releases 中还没有已发布的版本（草稿和预发布版不算）。",
  "O GitHub limitou as consultas por agora. Tente de novo em uma hora.": "GitHub 暂时限制了请求。请一小时后再试。",

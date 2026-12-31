@@ -271,6 +271,7 @@
  "A atualização falhou: ": "更新に失敗しました: ",
  "Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair.": "タスクトレイで監視を続けています。終了するにはアイコンを右クリックしてください。",
  "Não foi possível reiniciar: ": "再起動できませんでした: ",
+ "O Diagnosis MFR já está aberto como administrador. Feche-o pelo ícone da bandeja (botão direito, Sair) e abra de novo.": "Diagnosis MFR は管理者としてすでに開いています。トレイアイコンを右クリックして終了してから、もう一度開いてください。",
  "Erro inesperado no Diagnosis MFR:\n\n": "Diagnosis MFR で予期しないエラー:\n\n",
  "Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam).": "GitHub の Releases にまだ公開されたバージョンがありません (下書きとプレリリースは対象外)。",
  "O GitHub limitou as consultas por agora. Tente de novo em uma hora.": "GitHub のリクエスト制限中です。1 時間後にもう一度お試しください。",

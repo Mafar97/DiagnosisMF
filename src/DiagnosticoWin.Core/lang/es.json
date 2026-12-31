@@ -251,6 +251,7 @@
  "A atualização falhou: ": "La actualización falló: ",
  "Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair.": "Sigo monitoreando en la bandeja. Haga clic derecho en el ícono para salir.",
  "Não foi possível reiniciar: ": "No se pudo reiniciar: ",
+ "O Diagnosis MFR já está aberto como administrador. Feche-o pelo ícone da bandeja (botão direito, Sair) e abra de novo.": "Diagnosis MFR ya está abierto como administrador. Ciérrelo desde el icono de la bandeja (clic derecho, Salir) y vuelva a abrirlo.",
  "Erro inesperado no Diagnosis MFR:\n\n": "Error inesperado en Diagnosis MFR:\n\n",
  "Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam).": "Aún no hay ninguna versión publicada en las Releases de GitHub (los borradores y pre-lanzamientos no cuentan).",
  "O GitHub limitou as consultas por agora. Tente de novo em uma hora.": "GitHub limitó las consultas por ahora. Inténtelo de nuevo en una hora.",
