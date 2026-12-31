@@ -14,12 +14,12 @@ namespace DiagnosticoWin.App;
 public sealed record UpdateInfo(Version Version, string Tag, string DownloadUrl, string AssetName, string Notes);
 
 /// <summary>
-/// Atualização pelo GitHub Releases de Mafar97/DiagnosisMF: procura um .zip (ou .exe) na release mais recente,
+/// Atualização pelo GitHub Releases de Mafar97/DiagnosisMFR: procura um .zip (ou .exe) na release mais recente,
 /// baixa, troca o DiagnosisMF.exe (o Windows deixa renomear um exe em uso) e reabre o app.
 /// </summary>
 public static class Updater
 {
-    const string Repo = "Mafar97/DiagnosisMF";
+    const string Repo = "Mafar97/DiagnosisMFR";
     // O app se chama Diagnosis MFR, mas o exe mantém o nome: a 0.8.0 e anteriores só instalam um zip que tenha DiagnosisMF.exe.
     const string ExeName = "DiagnosisMF.exe";
     const string CliName = "diagnosismf-cli.exe";
