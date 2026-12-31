@@ -48,7 +48,7 @@ public partial class MainWindow : Window
         tray = new Forms.NotifyIcon
         {
             Icon = LoadIcon(),
-            Text = "Diagnosis MF",
+            Text = "Diagnosis MFR",
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip()
         };
@@ -56,8 +56,8 @@ public partial class MainWindow : Window
         tray.ContextMenuStrip.Items.Add(L.T("Examinar agora"), null, (_, _) => { ShowFromTray(); _ = ScanAsync(); });
         tray.ContextMenuStrip.Items.Add(L.T("Criar atalho na Área de Trabalho"), null, (_, _) =>
         {
-            try { Shortcuts.CreateDesktop(); Notify("Diagnosis MF", L.T("Atalho criado na Área de Trabalho."), Forms.ToolTipIcon.Info); }
-            catch (Exception ex) { Notify("Diagnosis MF", L.T("Não foi possível criar o atalho: ") + ex.Message, Forms.ToolTipIcon.Warning); }
+            try { Shortcuts.CreateDesktop(); Notify("Diagnosis MFR", L.T("Atalho criado na Área de Trabalho."), Forms.ToolTipIcon.Info); }
+            catch (Exception ex) { Notify("Diagnosis MFR", L.T("Não foi possível criar o atalho: ") + ex.Message, Forms.ToolTipIcon.Warning); }
         });
         tray.ContextMenuStrip.Items.Add(L.T("Sair"), null, (_, _) => ExitApp());
         tray.DoubleClick += (_, _) => ShowFromTray();
@@ -291,17 +291,17 @@ public partial class MainWindow : Window
             settings.Save();
             if (pendingUpdate != null)
             {
-                vm.UpdateText = L.T("Nova versão do Diagnosis MF disponível: {0} (você está na v{1}).", pendingUpdate.Tag, Updater.Current);
+                vm.UpdateText = L.T("Nova versão do Diagnosis MFR disponível: {0} (você está na v{1}).", pendingUpdate.Tag, Updater.Current);
                 vm.UpdateAvailable = true;
                 if (silent && !IsVisible)
-                    Notify("Diagnosis MF", L.T("Versão {0} disponível. Abra o app para atualizar.", pendingUpdate.Tag), Forms.ToolTipIcon.Info);
+                    Notify("Diagnosis MFR", L.T("Versão {0} disponível. Abra o app para atualizar.", pendingUpdate.Tag), Forms.ToolTipIcon.Info);
                 if (!silent) vm.Status = message;
             }
             else if (!silent)
             {
                 vm.UpdateAvailable = false;
                 vm.Status = message;
-                MessageBox.Show(this, message, L.T("Diagnosis MF: atualizações"), MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, message, L.T("Diagnosis MFR: atualizações"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
         catch (Exception ex)
@@ -310,7 +310,7 @@ public partial class MainWindow : Window
             {
                 vm.Status = L.T("Não foi possível procurar atualizações: ") + ex.Message;
                 MessageBox.Show(this, L.T("Não foi possível procurar atualizações (sem internet ou GitHub fora do ar):\n\n") + ex.Message,
-                    L.T("Diagnosis MF: atualizações"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    L.T("Diagnosis MFR: atualizações"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         finally { vm.Updating = false; }
@@ -334,7 +334,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             vm.Status = L.T("A atualização falhou: ") + ex.Message;
-            MessageBox.Show(this, L.T("A atualização falhou: ") + ex.Message, L.T("Diagnosis MF: atualizações"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L.T("A atualização falhou: ") + ex.Message, L.T("Diagnosis MFR: atualizações"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally { vm.Updating = false; }
     }
@@ -356,7 +356,7 @@ public partial class MainWindow : Window
         {
             e.Cancel = true;
             Hide();
-            Notify("Diagnosis MF", L.T("Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair."), Forms.ToolTipIcon.Info);
+            Notify("Diagnosis MFR", L.T("Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair."), Forms.ToolTipIcon.Info);
             return;
         }
         base.OnClosing(e);

@@ -48,7 +48,7 @@ public sealed class DiagnosticService
     public static string ToMarkdown(ScanResult r, string periodLabel)
     {
         var sb = new StringBuilder();
-        sb.AppendLine(L.T("# Relatório do Diagnosis MF"));
+        sb.AppendLine(L.T("# Relatório do Diagnosis MFR"));
         sb.AppendLine(L.T("Gerado em {0} · período: {1} · {2} eventos e {3} dumps analisados", r.ScannedAt.ToString(L.DateTimeFormat), periodLabel, r.EventsRead, r.DumpsRead));
         if (r.IgnoredSummary != null) sb.AppendLine(r.IgnoredSummary + (r.ShowsAll ? "" : L.T(" Use --todos para ver os avisos inofensivos.")));
         sb.AppendLine();

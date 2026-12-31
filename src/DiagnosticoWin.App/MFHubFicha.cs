@@ -18,7 +18,7 @@ static class MFHubFicha
         {
             var ficha = new
             {
-                formato = 1, id = "diagnosismf", nome = "DiagnosisMF", versao, exe = Environment.ProcessPath, cor = "#1E40AF",
+                formato = 1, id = "diagnosismf", nome = "DiagnosisMFR", versao, exe = Environment.ProcessPath, cor = "#1E40AF",
                 examinado = new DateTimeOffset(examinado),
                 avisos = todos.Where(i => !i.Benign).OrderByDescending(i => i.Timestamp).Take(3).Select(i => new
                 {

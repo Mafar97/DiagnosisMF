@@ -11,8 +11,8 @@
     <RootNamespace>DiagnosticoWin.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>0.8.0</Version>
-    <Product>Diagnosis MF</Product>
+    <Version>0.9.0</Version>
+    <Product>Diagnosis MFR</Product>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\DiagnosticoWin.Core\DiagnosticoWin.Core.csproj" />

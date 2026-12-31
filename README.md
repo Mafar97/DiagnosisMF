@@ -1,11 +1,11 @@
-# Diagnosis MF
+# Diagnosis MFR
 
 Substituto amigável do Visualizador de Eventos: lê os logs do Windows e os arquivos de tela azul
 (minidumps) e explica em português o que aconteceu, quem provavelmente causou e como resolver.
 
 ## Como usar
 
-1. Coloque a pasta onde quiser e rode `DiagnosisMF.exe` uma vez: ele cria sozinho os atalhos **Diagnosis MF** no Menu Iniciar e na Área de Trabalho (e os mantém certos se você mudar a pasta). Precisa do .NET 10 Desktop Runtime.
+1. Coloque a pasta onde quiser e rode `DiagnosisMF.exe` uma vez: ele cria sozinho os atalhos **Diagnosis MFR** no Menu Iniciar e na Área de Trabalho (e os mantém certos se você mudar a pasta). Precisa do .NET 10 Desktop Runtime.
 2. Clique em **Reabrir como administrador** na faixa amarela. Sem isso o app não consegue abrir
    `C:\Windows\Minidump`, que é de onde sai o nome do driver culpado nas telas azuis.
 3. Escolha o período (24 h, 7, 30 ou 90 dias). Cada problema mostra:

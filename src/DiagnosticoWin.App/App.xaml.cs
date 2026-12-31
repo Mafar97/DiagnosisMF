@@ -20,7 +20,7 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += (_, a) =>
         {
-            MessageBox.Show(L.T("Erro inesperado no Diagnosis MF:\n\n") + a.Exception.Message, "Diagnosis MF",
+            MessageBox.Show(L.T("Erro inesperado no Diagnosis MFR:\n\n") + a.Exception.Message, "Diagnosis MFR",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             a.Handled = true;
         };

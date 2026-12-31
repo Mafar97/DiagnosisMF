@@ -4,13 +4,16 @@ using System.IO;
 
 namespace DiagnosticoWin.App;
 
-/// <summary>Atalhos do Diagnosis MF no Menu Iniciar e na Área de Trabalho (apontam para o exe atual).</summary>
+/// <summary>Atalhos do Diagnosis MFR no Menu Iniciar e na Área de Trabalho (apontam para o exe atual).</summary>
 public static class Shortcuts
 {
-    const string Name = "Diagnosis MF.lnk";
+    const string Name = "Diagnosis MFR.lnk";
+    const string OldName = "Diagnosis MF.lnk"; // nome usado até a 0.8.0
 
-    static string StartMenuPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Name);
-    static string DesktopPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Name);
+    static string StartMenuDir => Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+    static string DesktopDir => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+    static string StartMenuPath => Path.Combine(StartMenuDir, Name);
+    static string DesktopPath => Path.Combine(DesktopDir, Name);
 
     /// <summary>
     /// Menu Iniciar: sempre garante (e corrige se o app mudou de pasta).
@@ -20,6 +23,8 @@ public static class Shortcuts
     {
         string? exe = Environment.ProcessPath;
         if (exe == null) return;
+        RenameOld(StartMenuDir);
+        RenameOld(DesktopDir);
         try { Create(StartMenuPath, exe); } catch { }
         if (!settings.DesktopShortcutCreated)
         {
@@ -31,6 +36,19 @@ public static class Shortcuts
         {
             try { Create(DesktopPath, exe); } catch { } // mantém apontando para o exe atual
         }
+    }
+
+    /// <summary>Troca o atalho com o nome antigo pelo novo, sem criar um onde o usuário já tinha apagado.</summary>
+    static void RenameOld(string dir)
+    {
+        try
+        {
+            string old = Path.Combine(dir, OldName), novo = Path.Combine(dir, Name);
+            if (!File.Exists(old)) return;
+            if (File.Exists(novo)) File.Delete(old);
+            else File.Move(old, novo);
+        }
+        catch { }
     }
 
     public static void CreateDesktop()
@@ -49,7 +67,7 @@ public static class Shortcuts
             sc.TargetPath = exe;
             sc.WorkingDirectory = Path.GetDirectoryName(exe);
             sc.IconLocation = exe + ",0";
-            sc.Description = L.T("Diagnosis MF: telas azuis, travamentos e drivers explicados em português");
+            sc.Description = L.T("Diagnosis MFR: telas azuis, travamentos e drivers explicados em português");
             sc.Save();
         }
         finally { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(shell); }

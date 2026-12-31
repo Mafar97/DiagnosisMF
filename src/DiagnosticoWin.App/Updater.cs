@@ -20,6 +20,7 @@ public sealed record UpdateInfo(Version Version, string Tag, string DownloadUrl,
 public static class Updater
 {
     const string Repo = "Mafar97/DiagnosisMF";
+    // O app se chama Diagnosis MFR, mas o exe mantém o nome: a 0.8.0 e anteriores só instalam um zip que tenha DiagnosisMF.exe.
     const string ExeName = "DiagnosisMF.exe";
     const string CliName = "diagnosismf-cli.exe";
 
