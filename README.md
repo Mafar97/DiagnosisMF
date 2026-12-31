@@ -18,6 +18,8 @@ Substituto amigável do Visualizador de Eventos: lê os logs do Windows e os arq
    aconteceram antes do reinício.
 5. **Exportar relatório** salva um `.md` para mandar a alguém ou colar num fórum.
 
+Só uma cópia fica aberta: se você abrir o app de novo, a nova fecha a anterior.
+
 Linha de comando: `diagnosismf-cli.exe 30` (relatório dos últimos 30 dias) ou
 `diagnosismf-cli.exe --dump C:\Windows\Minidump\arquivo.dmp`.
 

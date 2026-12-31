@@ -270,6 +270,7 @@
  "A atualização falhou: ": "Pumalya ang update: ",
  "Continuo monitorando na bandeja. Clique com o botão direito no ícone para sair.": "Patuloy na nagmo-monitor sa tray. I-right-click ang icon para lumabas.",
  "Não foi possível reiniciar: ": "Hindi ma-restart: ",
+ "O Diagnosis MFR já está aberto como administrador. Feche-o pelo ícone da bandeja (botão direito, Sair) e abra de novo.": "Bukas na ang Diagnosis MFR bilang administrator. Isara ito mula sa icon sa tray (right-click, Lumabas) at buksan ulit.",
  "Erro inesperado no Diagnosis MFR:\n\n": "Hindi inaasahang error sa Diagnosis MFR:\n\n",
  "Ainda não há nenhuma versão publicada nas Releases do GitHub (rascunhos e pré-lançamentos não contam).": "Wala pang na-publish na bersyon sa GitHub Releases (hindi kasama ang mga draft at pre-release).",
  "O GitHub limitou as consultas por agora. Tente de novo em uma hora.": "Nilimitahan muna ng GitHub ang mga request. Subukan ulit pagkalipas ng isang oras.",
